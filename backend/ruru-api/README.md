@@ -46,7 +46,7 @@ Classes receive their dependencies through constructor injection and depend only
 
 Repositories hide where data comes from:
 
-- **`WorkoutRepository`** wraps `RuruDbContext` queries (`GetByIdAsync`, `GetByUserIdAsync`, `AddAsync`).
+- **`WorkoutRepository`** wraps `RuruDbContext` queries. Every read takes the user's id, so one user can't reach another's workouts.
 - **`AuthRepository`** wraps ASP.NET Identity (`UserManager`, `SignInManager`, `RoleManager`) for creating users, assigning roles and checking passwords. It also handles cleanup: if assigning the role fails, it deletes the user it just created so no user is left without a role.
 
 Services never touch `DbContext` or Identity directly for these operations.
@@ -66,8 +66,6 @@ Result<User>.Failure(identityResult.Errors.Select(e => e.Description));
 ```
 
 Repositories and services return `Result<T>` for expected failures (wrong password, duplicate email, locked account) and stay unaware of HTTP. The controller is the single place that maps `Succeeded == false` to an HTTP error. The private constructor and static factory methods ensure a result is always valid: a success always carries a value, and a failure always carries errors.
-
-At the moment the auth flow uses `Result<T>`, but the workout flow doesn't yet.
 
 ### Controllers and error handling
 
@@ -108,7 +106,7 @@ public async Task<IActionResult> SignIn(SignInRequestBody dto)
 Entities in `src/model/` are never sent over the wire directly. Requests and responses use dedicated classes in `src/DTOs/`, grouped by feature:
 
 - `DTOs/Auth`: `RegisterUserRequestBody`, `SignInRequestBody`, `UserSignInResponseBody`, `UserRole`
-- `DTOs/Workouts`: `CreateWorkoutRequest`, `WorkoutResponse`
+- `DTOs/Workouts`: `CreateWorkoutRequest`, `WorkoutResponse`, `WorkoutSetDto`
 
 Services map entities to DTOs by hand (see `WorkoutService`), so internal fields like password hashes, security stamps and navigation properties never leak into API responses.
 
@@ -120,8 +118,8 @@ Inside the services, repositories and DTOs folders, code is grouped by feature (
 
 - **Code-first:** entity classes in `src/model/` are the source of truth, and migrations in `Migrations/` are generated from them.
 - **Configuration:** `RuruDbContext.OnModelCreating` uses the Fluent API for keys, relationships and table names (`User`, `Role`). A few rules use data annotations on the entity instead, such as `[Required]`, `[StringLength]` and `[PrimaryKey]`. `ApplyConfigurationsFromAssembly` is already in place, so any `IEntityTypeConfiguration<T>` classes you add are picked up automatically.
-- **Many-to-many with extra data:** `WorkoutExercise` is an explicit join entity between `Workout` and `Exercise`, with a composite key (`ExerciseId`, `WorkoutId`) and extra columns (`Weight`, `MinReps`, `MaxReps`).
-- **Delete behaviour:** relationships use `DeleteBehavior.NoAction`, so deleting a parent row never cascades silently.
+- **Many-to-many with extra data:** `WorkoutExercise` is an explicit join entity between `Workout` and `Exercise`. It has its own key, because the same exercise can appear twice in a workout, and it owns the `WorkoutSet` rows.
+- **Delete behaviour:** a user's data is deleted with the user, and a workout's exercises and sets with the workout. Deleting a catalogue exercise that's been used is blocked.
 - **Seeding:** the `User` and `Admin` roles are seeded both by migration (`HasData`) and at startup in `Program.cs`, which creates any role from the `UserRole` enum that's missing.
 
 ### Domain model
@@ -131,6 +129,7 @@ erDiagram
     User ||--o{ Workout : logs
     Workout ||--o{ WorkoutExercise : contains
     Exercise ||--o{ WorkoutExercise : "used in"
+    WorkoutExercise ||--o{ WorkoutSet : has
     User {
         Guid Id PK
         string FirstName
@@ -146,11 +145,17 @@ erDiagram
         Guid UserId FK
     }
     WorkoutExercise {
-        Guid WorkoutId PK, FK
-        Guid ExerciseId PK, FK
-        int Weight
-        int MinReps
-        int MaxReps
+        Guid Id PK
+        Guid WorkoutId FK
+        Guid ExerciseId FK
+        int Order
+    }
+    WorkoutSet {
+        Guid Id PK
+        Guid WorkoutExerciseId FK
+        int Order
+        decimal Weight
+        int Reps
     }
     Exercise {
         Guid Id PK
@@ -215,7 +220,7 @@ dotnet test backend/ruru-api.Tests
 
 - **Unit tests** (`Unit/`) cover services and shared classes. Repositories are replaced by small in-memory fakes in `Fakes/`, so no database is needed.
 - **API tests** (`Api/`) start the real app with `WebApplicationFactory<Program>` and an EF Core in-memory database, then call the endpoints over HTTP. They check response shapes, status codes and that protected endpoints need a valid token.
-- **CI:** `.github/workflows/backend-tests.yml` builds and tests every PR that touches `backend/`, checks that every model change has a migration, and posts the results on the PR.
+- **CI:** `.github/workflows/backend-tests.yml` builds and tests every PR that touches `backend/`, checks that every model change has a migration, runs the migrations and `backend/tools/smoke_test.sh` against a real PostgreSQL, and posts the results on the PR.
 
 ## Adding a feature
 

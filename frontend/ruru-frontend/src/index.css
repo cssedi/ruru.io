@@ -1922,3 +1922,39 @@ input {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Past workouts */
+.history {
+  display: grid;
+  gap: 12px;
+  margin-top: 16px;
+}
+.history h2 {
+  font-size: 1.25rem;
+}
+.history summary {
+  cursor: pointer;
+}
+.history-name {
+  font-weight: 700;
+}
+.history summary .muted {
+  display: block;
+}
+.history dl {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0;
+}
+.history dt {
+  font-weight: 600;
+}
+.history dd {
+  margin: 0;
+}
+.history-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
