@@ -115,7 +115,7 @@ public class AuthApiTests : IClassFixture<RuruApiFactory>
         var justOldEnough = await client.PostAsJsonAsync("/api/auth/register", RuruApiFactory.RegisterBody(NewEmail(), dateOfBirth: birthday18.ToString("yyyy-MM-dd")));
 
         Assert.Equal(HttpStatusCode.BadRequest, tooYoung.StatusCode);
-        Assert.Contains("18 or older", await MessageAsync(tooYoung));
+        Assert.Contains("under-18s", await MessageAsync(tooYoung));
         Assert.Equal(HttpStatusCode.OK, justOldEnough.StatusCode);
     }
 

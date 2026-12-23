@@ -22,7 +22,7 @@ echo "Registered and logged in"
 exercise=$(send GET '/exercise?search=bench' | jq -r '.[0].id')
 [ "$exercise" != null ] || fail "the exercise catalogue is empty"
 workout=$(send POST /workout "{\"name\":\"Push day\",\"exercises\":[{\"exerciseId\":\"$exercise\",\"sets\":[{\"weight\":62.5,\"reps\":8}]}]}" | jq -r .id)
-[ "$(send GET /workout | jq -r '.[0].exercises[0].sets[0].weight')" = 62.5 ] || fail "the saved workout didn't come back"
+send GET /workout | jq -e '.[0].exercises[0].sets[0].weight == 62.5' > /dev/null || fail "the saved workout didn't come back"
 before=$(send GET /workout | jq -r '.[0].date')
 [ "$(send GET "/workout?before=$before" | jq length)" = 0 ] || fail "paging returned the same workout again"
 send DELETE "/workout/$workout"
