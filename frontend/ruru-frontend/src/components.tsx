@@ -17,7 +17,7 @@ export function Logo({ href = '#/' }: { href?: string }) {
           <path d="M43.6 126H212.4A85 85 0 1 1 43.6 126Z" />
         </g>
         <path
-          fill="var(--red)"
+          fill="var(--logo-lid)"
           fillRule="evenodd"
           d="M53.8 112A80 80 0 0 1 74 82.5V50A38 38 0 0 1 112 12H144A38 38 0 0 1 182 50V82.5A80 80 0 0 1 202.2 112ZM100 70H156V52A14 14 0 0 0 142 38H114A14 14 0 0 0 100 52Z"
         />
