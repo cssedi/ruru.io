@@ -12,4 +12,5 @@ public interface IAuthService
     /// <summary>Emails a reset link if the account exists. The answer is the same either way.</summary>
     public Task<Result<MessageResponse>> ForgotPasswordAsync(ForgotPasswordRequestBody requestBody);
     public Task<Result<MessageResponse>> ResetPasswordAsync(ResetPasswordRequestBody requestBody);
+    public Task<Result<MessageResponse>> DeleteAccountAsync(Guid userId, DeleteAccountRequestBody requestBody);
 }

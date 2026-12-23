@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using ruru_api.common;
@@ -63,6 +64,21 @@ namespace ruru_api.controller
         public async Task<IActionResult> ResetPassword(ResetPasswordRequestBody dto)
         {
             var result = await _authService.ResetPasswordAsync(dto);
+
+            if (!result.Succeeded)
+            {
+                return BadRequest(new ErrorResponse(result.Errors));
+            }
+
+            return Ok(result.Value);
+        }
+
+        // POST, because a DELETE request can't reliably carry the password.
+        [Authorize]
+        [HttpPost("delete-account")]
+        public async Task<IActionResult> DeleteAccount(DeleteAccountRequestBody dto)
+        {
+            var result = await _authService.DeleteAccountAsync(User.GetUserId(), dto);
 
             if (!result.Succeeded)
             {

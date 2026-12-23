@@ -24,3 +24,8 @@ export function ForgotPassword(email: string): Promise<IMessageResponse> {
 export function ResetPassword(body: IResetPasswordRequestBody): Promise<IMessageResponse> {
   return postJson<IMessageResponse, IResetPasswordRequestBody>('/auth/reset-password', body)
 }
+
+/** Deletes the signed-in account and everything saved with it. */
+export function DeleteAccount(password: string): Promise<IMessageResponse> {
+  return postJson<IMessageResponse>('/auth/delete-account', { password })
+}

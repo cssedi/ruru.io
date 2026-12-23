@@ -5,6 +5,7 @@ import type { IPlanReadiness } from '../models/TrainingPlan'
 import { SECTIONS, answerText } from '../onboarding/questions'
 import { GetOnboardingStatus, WithdrawConsent } from '../services/Onboarding'
 import { GetPlanReadiness, WithdrawAiConsent } from '../services/TrainingPlan'
+import DeleteAccount from './DeleteAccount'
 
 const questionLink = (key: string) => `#/welcome?edit=${key}&return=${encodeURIComponent('#/settings')}`
 
@@ -13,6 +14,7 @@ export default function Settings() {
   const [status, setStatus] = useState<IOnboardingStatus | null>(null)
   const [plan, setPlan] = useState<IPlanReadiness | null>(null)
   const [confirming, setConfirming] = useState(false)
+  const [deleted, setDeleted] = useState(false)
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -53,6 +55,22 @@ export default function Settings() {
     })
 
   const answers = { ...EMPTY_ANSWERS, ...status?.answers }
+
+  if (deleted) {
+    return (
+      <div className="page">
+        <header className="topbar app-bar">
+          <Logo href="#/" />
+        </header>
+        <SteppedBand />
+        <main className="settings">
+          <h1 role="status">Your account has been deleted</h1>
+          <p>Thanks for training with ruru. You can sign up again whenever you like.</p>
+          <a className="btn btn-primary settings-home" href="#/">Go to the home page</a>
+        </main>
+      </div>
+    )
+  }
 
   return (
     <div className="page">
@@ -120,6 +138,7 @@ export default function Settings() {
             </section>
           </>
         )}
+        <DeleteAccount onDeleted={() => setDeleted(true)} />
       </main>
     </div>
   )

@@ -31,4 +31,10 @@ echo "Saved, listed and deleted a workout"
 
 send GET /onboarding | jq -e '.answers.dateOfBirth == "1994-06-15"' > /dev/null || fail "the date of birth wasn't stored"
 send POST /auth/forgot-password "{\"email\":\"$email\"}" > /dev/null
+
+# Leave a workout behind, so deleting the account has something to take with it.
+send POST /workout "{\"name\":\"Last one\",\"exercises\":[{\"exerciseId\":\"$exercise\",\"sets\":[{\"weight\":60,\"reps\":5}]}]}" > /dev/null
+send POST /auth/delete-account '{"password":"smoke-test-1"}' > /dev/null
+[ "$(curl --silent --output /dev/null --write-out '%{http_code}' "$api/workout" -H "Authorization: Bearer $token")" = 401 ] || fail "a deleted account can still use its session"
+echo "Deleted the account"
 echo "Smoke test passed"

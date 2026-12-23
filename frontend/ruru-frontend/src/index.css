@@ -2027,6 +2027,19 @@ input {
   flex: 1 1 260px;
 }
 
+.settings-home {
+  justify-self: start;
+}
+.delete-account {
+  display: grid;
+  gap: 16px;
+}
+.btn-danger {
+  background: var(--red);
+  border-color: var(--red);
+  color: var(--surface);
+}
+
 /* Light mode is shweshwe: an indigo header and workout card on a cream page. Dark mode stays plain and marigold. */
 :root:not([data-theme='dark']) .app-bar {
   --focus: var(--yellow);

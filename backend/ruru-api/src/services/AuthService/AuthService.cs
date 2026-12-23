@@ -126,6 +126,14 @@ public class AuthService : IAuthService
             : Result<MessageResponse>.Failure(result.Errors);
     }
 
+    public async Task<Result<MessageResponse>> DeleteAccountAsync(Guid userId, DeleteAccountRequestBody requestBody)
+    {
+        var result = await _authRepository.DeleteUser(userId, requestBody.Password);
+        return result.Succeeded
+            ? Result<MessageResponse>.Success(new MessageResponse { Message = "Your account has been deleted." })
+            : Result<MessageResponse>.Failure(result.Errors);
+    }
+
     private async Task<string> GenerateJwtToken(User? user)
     {
         if (user == null)
