@@ -29,6 +29,7 @@ public class RuruApiFactory : WebApplicationFactory<Program>
         Environment.SetEnvironmentVariable("Api__Authority", "http://ruru.test");
         Environment.SetEnvironmentVariable("Api__Audience", "http://ruru.test");
         Environment.SetEnvironmentVariable("Api__ExpireMinutes", "60");
+        Environment.SetEnvironmentVariable("Api__AuthRequestsPerMinute", "100000");
     }
 
     public FakePlanGenerator PlanGenerator { get; } = new();

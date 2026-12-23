@@ -1,0 +1,70 @@
+name: Deploy
+
+# Runs when something that ships changes on main, or by hand. Does nothing until DEPLOY_ENABLED is set to true
+# in the repository's Actions variables (see infra/README.md).
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'backend/ruru-api/**'
+      - 'frontend/ruru-frontend/**'
+      - 'deploy/**'
+      - '.github/workflows/deploy.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write # signs in to AWS without a stored key
+
+concurrency:
+  group: production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: vars.DEPLOY_ENABLED == 'true' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04-arm # the server is ARM too
+    timeout-minutes: 30
+    environment: production
+    env:
+      TAG: ${{ github.sha }}
+      REGISTRY: ${{ vars.AWS_REGISTRY }}
+      BUCKET: ${{ vars.AWS_BUCKET }}
+      INSTANCE: ${{ vars.AWS_INSTANCE }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE }}
+          aws-region: af-south-1
+
+      - uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Build and push the images
+        run: |
+          for app in api web; do
+            docker build --file "deploy/$app.Dockerfile" --tag "$REGISTRY/ruru-$app:$TAG" .
+            docker push --quiet "$REGISTRY/ruru-$app:$TAG"
+          done
+
+      - name: Upload the deploy files
+        run: |
+          for file in compose.yaml deploy.sh backup.sh; do
+            aws s3 cp --only-show-errors "deploy/$file" "s3://$BUCKET/deploy/$file"
+          done
+
+      - name: Run the deploy on the server
+        run: |
+          command=$(aws ssm send-command --instance-ids "$INSTANCE" --document-name AWS-RunShellScript \
+            --comment "Deploy $TAG" --query Command.CommandId --output text --parameters \
+            "commands=['set -e','aws s3 sync --only-show-errors s3://$BUCKET/deploy /opt/ruru','chmod +x /opt/ruru/*.sh','/opt/ruru/deploy.sh $TAG']")
+          status=Pending
+          for _ in $(seq 120); do
+            sleep 5
+            status=$(aws ssm get-command-invocation --command-id "$command" --instance-id "$INSTANCE" --query Status --output text 2> /dev/null || echo Pending)
+            case $status in Pending | InProgress | Delayed) ;; *) break ;; esac
+          done
+          aws ssm get-command-invocation --command-id "$command" --instance-id "$INSTANCE" \
+            --query '[StandardOutputContent, StandardErrorContent]' --output text
+          [ "$status" = Success ] || { echo "The deploy ended with status $status" >&2; exit 1; }

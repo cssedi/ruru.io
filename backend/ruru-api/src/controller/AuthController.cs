@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using ruru_api.common;
 using ruru_api.DTOs.Auth;
 using ruru_api.services.AuthService;
@@ -7,8 +8,11 @@ namespace ruru_api.controller
 {
     [Route("api/[controller]")]
     [ApiController]
+    [EnableRateLimiting(RateLimitPolicy)]
     public class AuthController : ControllerBase
     {
+        public const string RateLimitPolicy = "auth";
+
         private readonly IAuthService _authService;
 
         public AuthController(IAuthService authService)
