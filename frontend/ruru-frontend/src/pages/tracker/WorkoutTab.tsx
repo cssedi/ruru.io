@@ -69,7 +69,7 @@ export function WorkoutTab({ active, notify, planOpen = false }: WorkoutTabProps
       const saved = await CreateWorkout(toRequest(workout))
       setLastSaved(saved)
       setWorkout(EMPTY_WORKOUT)
-      notify(`${saved.name} saved: ${done.length} sets, ${fmt(volume)} kg. Sharp sharp!`)
+      notify(`${saved.name} saved: ${done.length} ${done.length === 1 ? 'set' : 'sets'}, ${fmt(volume)} kg. Sharp sharp!`)
     } catch (err) {
       setError(err instanceof Error ? err.message : 'We couldn’t save your workout. Try again.')
     } finally {

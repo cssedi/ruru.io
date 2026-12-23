@@ -188,7 +188,7 @@ The editable ERD is in [`docs/rurugileERD.drawio`](../../docs/rurugileERD.drawio
 - **`UserProfile`** (one row per user) holds the onboarding answers. Single-choice answers are stored by enum name; multi-choice answers are PostgreSQL text arrays of enum names. The profile is deleted with the user.
 - **`UserConsent`** records consent to process health information, which POPIA treats as special personal information. Each row keeps the consent text version and when it was given or withdrawn. Withdrawing consent clears every stored answer.
 - **Consent text version:** `OnboardingService.CurrentConsentVersion` must match `CONSENT_VERSION` in the web app's `src/onboarding/consent.ts`. Bump both whenever the wording changes.
-- **Validation:** users must be 18 or older (`Age.Minimum`), checked at sign-up and again when answers are saved. The date of birth given at sign-up is the only answer stored before consent. Height, weight and workout length are range-checked, and the required answers are checked when onboarding is completed.
+- **Validation:** accounts are for people aged 18+ for now (`Age.Minimum`), worked out from the date of birth at sign-up and again when answers are saved. The date of birth given at sign-up is the only answer stored before consent. Height, weight and workout length are range-checked, and the required answers are checked when onboarding is completed.
 
 ## Configuration
 
