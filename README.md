@@ -77,8 +77,10 @@ Vite forwards requests on `/api` to the API at `http://localhost:5266` (see `vit
 | --- | --- | --- |
 | `POST` | `/api/Auth/register` | Create an account |
 | `POST` | `/api/Auth/login` | Sign in and receive a token |
-| `GET` | `/api/Workout/GetWorkouts/{userId}` | List a user's workouts |
-| `POST` | `/api/Workout/CreateWorkout` | Create a workout |
+| `POST` | `/api/Auth/forgot-password` | Email a password reset link |
+| `POST` | `/api/Auth/reset-password` | Set a new password from the emailed link |
+| `GET` | `/api/Workout` | List the signed-in user's workouts |
+| `POST` | `/api/Workout` | Create a workout |
 | `GET` | `/api/Exercise` | The exercise catalogue; optional `equipmentGroup` and `search` filters |
 | `GET` | `/api/Onboarding` | The signed-in user's consent status, onboarding status and answers |
 | `PUT` | `/api/Onboarding` | Save answers (replaces all of them; needs consent) |
@@ -87,7 +89,7 @@ Vite forwards requests on `/api` to the API at `http://localhost:5266` (see `vit
 | `POST` | `/api/Onboarding/consent` | Record consent to process health details |
 | `DELETE` | `/api/Onboarding/consent` | Withdraw consent and delete the stored answers |
 
-The onboarding endpoints need a bearer token from register or login.
+Everything except `/api/Auth` needs a bearer token from register or login.
 
 Swagger has the full request and response shapes.
 
@@ -102,5 +104,5 @@ dotnet ef database update
 
 ## Conventions
 
-- **Frontend routing** is a small hash router in `src/App.tsx`: `#/`, `#/login`, `#/signup`, `#/app?tab=workout|meals`.
+- **Frontend routing** is a small hash router in `src/App.tsx`: `#/`, `#/login`, `#/signup`, `#/forgot`, `#/reset`, `#/app?tab=workout|meals`.
 - **Frontend forms** use React 19 actions (`useActionState`); see `src/pages/Auth.tsx`.

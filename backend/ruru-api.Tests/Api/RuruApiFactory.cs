@@ -1,7 +1,6 @@
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using Microsoft.AspNetCore.Hosting;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
@@ -10,8 +9,8 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using ruru_api.ai;
 using ruru_api.data;
+using ruru_api.email;
 using ruru_api.Tests.Fakes;
-using ruru_api.model;
 
 namespace ruru_api.Tests.Api;
 
@@ -34,6 +33,8 @@ public class RuruApiFactory : WebApplicationFactory<Program>
 
     public FakePlanGenerator PlanGenerator { get; } = new();
 
+    public FakeEmailSender Emails { get; } = new();
+
     private readonly string _databaseName = $"ruru-tests-{Guid.NewGuid()}";
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
@@ -43,6 +44,8 @@ public class RuruApiFactory : WebApplicationFactory<Program>
             services.RemoveAll<DbContextOptions<RuruDbContext>>();
             services.RemoveAll<IDbContextOptionsConfiguration<RuruDbContext>>();
             services.AddDbContext<RuruDbContext>(options => options.UseInMemoryDatabase(_databaseName));
+            services.RemoveAll<IEmailSender>();
+            services.AddSingleton<IEmailSender>(Emails);
 
             // Never call the real AI from tests.
             services.RemoveAll<IPlanGenerator>();
@@ -62,21 +65,12 @@ public class RuruApiFactory : WebApplicationFactory<Program>
         return (client, email);
     }
 
-    /// <summary>Marks the account's email as confirmed, as the (future) confirmation link would.</summary>
-    public async Task ConfirmEmailAsync(string email)
-    {
-        using var scope = Services.CreateScope();
-        var userManager = scope.ServiceProvider.GetRequiredService<UserManager<User>>();
-        var user = await userManager.FindByEmailAsync(email);
-        user!.EmailConfirmed = true;
-        await userManager.UpdateAsync(user);
-    }
-
-    public static object RegisterBody(string email, string password = "test123##", string? confirmPassword = null) => new
+    public static object RegisterBody(string email, string password = "test123##", string? confirmPassword = null, string? dateOfBirth = "1994-06-15") => new
     {
         firstName = "Thandi",
         lastName = "Mokoena",
         email,
+        dateOfBirth,
         password,
         confirmPassword = confirmPassword ?? password,
     };

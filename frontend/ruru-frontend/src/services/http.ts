@@ -1,5 +1,5 @@
 // Shared HTTP helper. Vite forwards /api to the backend (see vite.config.ts).
-import { getToken } from './session'
+import { clearToken, getToken } from './session'
 
 const BASE = '/api'
 
@@ -30,6 +30,11 @@ async function request<TResponse>(method: Method, path: string, body?: unknown):
   })
   const data: unknown = await res.json().catch(() => null)
   if (!res.ok) {
+    // The session has expired or the password was changed: sign in again.
+    if (res.status === 401 && token) {
+      clearToken()
+      window.location.hash = '#/login'
+    }
     const message =
       typeof data === 'object' && data !== null && 'message' in data && typeof data.message === 'string'
         ? data.message

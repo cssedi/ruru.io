@@ -205,7 +205,7 @@ public class TrainingPlanService : ITrainingPlanService
             Item("healthConsiderations", "Things to work around", HealthValue(profile)),
             Item("pace", "Pace", Words(profile?.Pace)),
             Item("sex", "Sex", Words(profile?.Sex)),
-            Item("dateOfBirth", "Age", profile?.DateOfBirth is { } dob ? $"{AgeOn(dob)}" : null),
+            Item("dateOfBirth", "Age", profile?.DateOfBirth is { } dob ? $"{Age.Today(dob)}" : null),
             Item("height", "Height", profile?.Height is { } h ? $"{h:0.#} cm" : null),
             Item("currentWeight", "Current weight", profile?.CurrentWeight is { } w ? $"{w:0.#} kg" : null),
             Item("goalWeight", "Goal weight", profile?.GoalWeight is { } g ? $"{g:0.#} kg" : null),
@@ -253,7 +253,7 @@ public class TrainingPlanService : ITrainingPlanService
             ActivityLevel = Words(p.ActivityLevel),
             Pace = Words(p.Pace),
             Sex = Words(p.Sex),
-            Age = p.DateOfBirth is { } dob ? AgeOn(dob) : null,
+            Age = p.DateOfBirth is { } dob ? Age.Today(dob) : null,
             Height = p.Height,
             CurrentWeight = p.CurrentWeight,
             GoalWeight = p.GoalWeight,
@@ -300,14 +300,6 @@ public class TrainingPlanService : ITrainingPlanService
 
     private static List<T> FromNames<T>(IEnumerable<string> names) where T : struct, Enum =>
         names.Select(n => Enum.TryParse<T>(n, out var v) ? (T?)v : null).OfType<T>().ToList();
-
-    private static int AgeOn(DateOnly dateOfBirth)
-    {
-        var today = DateOnly.FromDateTime(DateTime.UtcNow);
-        var age = today.Year - dateOfBirth.Year;
-        if (dateOfBirth > today.AddYears(-age)) age--;
-        return age;
-    }
 
     private static string Truncate(string value, int max) =>
         string.IsNullOrWhiteSpace(value) ? "Your training plan" : value.Length <= max ? value : value[..max];

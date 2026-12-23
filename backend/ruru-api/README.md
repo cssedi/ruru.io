@@ -169,12 +169,21 @@ The editable ERD is in [`docs/rurugileERD.drawio`](../../docs/rurugileERD.drawio
 - **Roles:** new users get the `User` role. Role names come from the `UserRole` enum.
 - **Protected endpoints:** JWT bearer is the default scheme (registered after `AddIdentity`, which would otherwise make cookies the default). Controllers marked `[Authorize]`, such as `OnboardingController`, read the user id from the token's `sub` claim, never from the request.
 
+- **Ending sessions:** the token carries the user's security stamp, and `SessionCheck` compares it on every request. Resetting a password changes the stamp, so older tokens stop working.
+- **Password reset:** `forgot-password` emails a link that works once, for one hour. It answers the same way whether or not the account exists.
+- **Lockout:** five wrong passwords lock the account for five minutes.
+- **Email confirmation** is off until there's a confirmation email to send.
+
+## Email
+
+`IEmailSender` has two implementations, chosen in `Program.cs`. `SmtpEmailSender` is used when `Email:Host` is set. Otherwise `LogEmailSender` writes the email to the log in Development, so you can follow reset links locally.
+
 ## Onboarding and consent
 
 - **`UserProfile`** (one row per user) holds the onboarding answers. Single-choice answers are stored by enum name; multi-choice answers are PostgreSQL text arrays of enum names. The profile is deleted with the user.
 - **`UserConsent`** records consent to process health information, which POPIA treats as special personal information. Each row keeps the consent text version and when it was given or withdrawn. Withdrawing consent clears every stored answer.
 - **Consent text version:** `OnboardingService.CurrentConsentVersion` must match `CONSENT_VERSION` in the web app's `src/onboarding/consent.ts`. Bump both whenever the wording changes.
-- **Validation:** users must be 18 or older. Height, weight and workout length are range-checked, and the required answers are checked when onboarding is completed.
+- **Validation:** users must be 18 or older (`Age.Minimum`), checked at sign-up and again when answers are saved. The date of birth given at sign-up is the only answer stored before consent. Height, weight and workout length are range-checked, and the required answers are checked when onboarding is completed.
 
 ## Configuration
 
@@ -185,7 +194,9 @@ Settings are read through `IConfiguration`. Keep secrets in [.NET user secrets](
 | `ConnectionStrings:DefaultConnection` | PostgreSQL connection |
 | `Api:Key` | JWT signing key |
 | `Api:Authority`, `Api:Audience` | JWT issuer and audience |
-| `Api:ExpireMinutes` | Token lifetime |
+| `Api:ExpireMinutes` | Token lifetime (7 days by default) |
+| `App:WebUrl` | The web app's address, used in emailed links |
+| `Email:Host`, `Email:Port`, `Email:Username`, `Email:Password`, `Email:From` | SMTP provider for emails |
 | `Api:ValidIssuers`, `Api:ValidAudiences`, `Api:MetadataAddress` | JWT validation |
 
 ## Exercise catalogue

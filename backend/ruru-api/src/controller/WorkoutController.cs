@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using ruru_api.common;
 using ruru_api.DTOs.Workouts;
@@ -7,6 +8,7 @@ namespace ruru_api.controller
 {
     [Route("api/[controller]")]
     [ApiController]
+    [Authorize]
     public class WorkoutController : ControllerBase
     {
         private readonly IWorkoutService _workoutService;
@@ -16,10 +18,10 @@ namespace ruru_api.controller
             _workoutService = workoutService;
         }
 
-        [HttpGet("GetWorkouts/{userId:guid}")]
-        public async Task<IActionResult> GetWorkouts(Guid userId)
+        [HttpGet]
+        public async Task<IActionResult> GetWorkouts()
         {
-            var result = await _workoutService.GetByUserIdAsync(userId);
+            var result = await _workoutService.GetByUserIdAsync(User.GetUserId());
 
             if (!result.Succeeded)
             {
@@ -29,10 +31,10 @@ namespace ruru_api.controller
             return Ok(result.Value);
         }
 
-        [HttpPost("CreateWorkout")]
+        [HttpPost]
         public async Task<IActionResult> CreateWorkout(CreateWorkoutRequest dto)
         {
-            var result = await _workoutService.CreateAsync(dto.UserId, dto);
+            var result = await _workoutService.CreateAsync(User.GetUserId(), dto);
 
             if (!result.Succeeded)
             {

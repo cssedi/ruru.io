@@ -12,6 +12,7 @@ using ruru_api.services.ExerciseService;
 using ruru_api.services.TrainingPlanService;
 using ruru_api.repositories.TrainingPlanRepository;
 using ruru_api.ai;
+using ruru_api.email;
 using ruru_api.repositories.ExerciseRepository;
 using ruru_api.repositories.ProfileRepository;
 using ruru_api.services.WorkoutService;
@@ -36,9 +37,10 @@ builder.Services.AddDbContext<RuruDbContext>(options =>
 
 builder.Services.AddIdentity<User, IdentityRole<Guid>>(options =>
 {
-    options.SignIn.RequireConfirmedAccount = true;
-    
-    options.Password.RequiredLength = 6;
+    // Off until there's a confirmation email: with it on, nobody could log back in after logging out.
+    options.SignIn.RequireConfirmedAccount = false;
+
+    options.Password.RequiredLength = 8;
     options.Password.RequireNonAlphanumeric = false;
     options.Password.RequireDigit = false;
     options.Password.RequireUppercase = false;
@@ -48,6 +50,9 @@ builder.Services.AddIdentity<User, IdentityRole<Guid>>(options =>
 }).AddRoles<IdentityRole<Guid>>()
     .AddEntityFrameworkStores<RuruDbContext>()
     .AddDefaultTokenProviders();
+
+// How long a password reset link works; the email says so too (AuthService).
+builder.Services.Configure<DataProtectionTokenProviderOptions>(options => options.TokenLifespan = TimeSpan.FromHours(1));
 
 // Registered after AddIdentity: AddIdentity makes its cookie scheme the default,
 // so these options switch the API back to bearer tokens.
@@ -74,6 +79,7 @@ builder.Services.AddAuthentication(options =>
             ValidAudience = jwtAudience,
             ValidateLifetime = true,
         };
+        options.Events = new JwtBearerEvents { OnTokenValidated = SessionCheck.ValidateAsync };
     });
 builder.Services.AddAuthorization();
 
@@ -98,6 +104,16 @@ builder.Services.AddScoped<IExerciseRepository, ExerciseRepository>();
 builder.Services.AddScoped<IExerciseService, ExerciseService>();
 builder.Services.AddScoped<ITrainingPlanRepository, TrainingPlanRepository>();
 builder.Services.AddScoped<ITrainingPlanService, TrainingPlanService>();
+
+// Email goes through SMTP when it's set up; otherwise it's logged (see LogEmailSender).
+if (string.IsNullOrEmpty(builder.Configuration["Email:Host"]))
+{
+    builder.Services.AddSingleton<IEmailSender, LogEmailSender>();
+}
+else
+{
+    builder.Services.AddSingleton<IEmailSender, SmtpEmailSender>();
+}
 
 // AI training plans: Claude through Anthropic's Messages API. Needs Anthropic:ApiKey in user secrets.
 builder.Services.AddHttpClient<IPlanGenerator, AnthropicPlanGenerator>(client =>

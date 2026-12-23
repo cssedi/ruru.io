@@ -44,7 +44,7 @@ export default function Landing() {
             </p>
             <div className="hero-ctas">
               <a className="btn btn-primary" href="#/signup">Create account</a>
-              <a className="btn btn-ghost" href="#/app">Try the tracker</a>
+              <a className="btn btn-ghost" href="#/login">Log in</a>
             </div>
           </div>
 

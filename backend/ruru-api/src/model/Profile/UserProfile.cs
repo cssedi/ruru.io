@@ -1,9 +1,9 @@
 namespace ruru_api.model;
 
 /// <summary>
-/// A user's onboarding answers. One row per user, created on their first save.
-/// Most fields are health information (special personal information under POPIA),
-/// so they may only be stored while the user has an active <see cref="UserConsent"/>.
+/// A user's onboarding answers. One row per user, created at sign-up with only the date of birth
+/// (asked there to check the minimum age). Most other fields are health information (special personal
+/// information under POPIA), so they may only be stored while the user has an active <see cref="UserConsent"/>.
 /// </summary>
 public class UserProfile
 {

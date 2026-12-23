@@ -9,7 +9,8 @@ public interface IAuthRepository
     public Task<Result<User>> CreateUser(RegisterUserRequestBody requestBody);
     public Task<Result<User?>> SignIn(SignInRequestBody requestBody);
     public Task<User?> GetUser(string username);
-    //public Task<User> GetUser(string username);
-    //public Task<User> GetUserByEmail(string email);
-    
+    public Task<string> CreatePasswordResetToken(User user);
+
+    /// <summary>Sets a new password. Also ends every session, because it changes the user's security stamp.</summary>
+    public Task<Result<User>> ResetPassword(User user, string token, string newPassword);
 }

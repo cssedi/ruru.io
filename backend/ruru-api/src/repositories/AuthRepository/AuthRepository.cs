@@ -9,6 +9,8 @@ namespace ruru_api.repositories.AuthRepository;
 
 public class AuthRepository : IAuthRepository
 {
+    public const string ExpiredLink = "This link has expired or was already used. Ask for a new one.";
+
     private readonly RuruDbContext _context;
     private readonly UserManager<User> _userManager;
     private readonly SignInManager<User> _signInManager;
@@ -38,6 +40,8 @@ public class AuthRepository : IAuthRepository
             Email = requestBody.Email,
             FirstName = requestBody.FirstName,
             LastName = requestBody.LastName,
+            // Saved with the user, so onboarding already knows it.
+            Profile = new UserProfile { DateOfBirth = requestBody.DateOfBirth, UpdatedAt = DateTime.UtcNow },
         };
 
         // Fails with the password / unique-email rules configured in Program.cs
@@ -67,14 +71,14 @@ public class AuthRepository : IAuthRepository
             return Result<User?>.Failure("The email address is not registered on our system. Would you like to create an account?");
         }
         
-        var signInResult = await _signInManager.CheckPasswordSignInAsync(userResult, requestBody.Password, false);
+        var signInResult = await _signInManager.CheckPasswordSignInAsync(userResult, requestBody.Password, lockoutOnFailure: true);
         if (signInResult.RequiresTwoFactor)
         {
             return Result<User?>.Failure("Please verify your account to continue.");
         }
         if (signInResult.IsLockedOut)
         {
-            return Result<User?>.Failure("Your account is locked out.");
+            return Result<User?>.Failure("Too many wrong passwords. Try again in a few minutes.");
         }
 
         if (signInResult.IsNotAllowed)
@@ -100,6 +104,20 @@ public class AuthRepository : IAuthRepository
         }
         return response;
     }
-    
-    
+
+    public Task<string> CreatePasswordResetToken(User user) => _userManager.GeneratePasswordResetTokenAsync(user);
+
+    public async Task<Result<User>> ResetPassword(User user, string token, string newPassword)
+    {
+        var result = await _userManager.ResetPasswordAsync(user, token, newPassword);
+        if (!result.Succeeded)
+        {
+            return Result<User>.Failure(result.Errors.Select(e =>
+                e.Code == nameof(IdentityErrorDescriber.InvalidToken) ? ExpiredLink : e.Description));
+        }
+
+        // Someone who locked themselves out by guessing can log in with the new password straight away.
+        await _userManager.SetLockoutEndDateAsync(user, null);
+        return Result<User>.Success(user);
+    }
 }

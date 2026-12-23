@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import Landing from './pages/Landing'
 import Auth from './pages/Auth'
 import Tracker from './pages/Tracker'
+import ResetPassword from './pages/ResetPassword'
 import Onboarding from './pages/Onboarding'
 import { getToken } from './services/session'
 
@@ -10,7 +11,7 @@ interface Route {
   query: URLSearchParams
 }
 
-// Tiny hash router: #/ , #/login , #/signup , #/welcome?edit=sleep&return=… , #/app?tab=meals&tour=meals , #/app?plan=1
+// Tiny hash router: #/ , #/login , #/signup , #/forgot , #/reset?email=…&token=… , #/welcome?edit=sleep&return=… , #/app?tab=meals&tour=meals , #/app?plan=1
 function parse(): Route {
   const raw = window.location.hash.replace(/^#/, '') || '/'
   const [path, qs = ''] = raw.split('?')
@@ -20,6 +21,8 @@ function parse(): Route {
 const TITLES: Record<string, string> = {
   '/login': 'Log in',
   '/signup': 'Create account',
+  '/forgot': 'Forgot password',
+  '/reset': 'Choose a new password',
   '/welcome': 'Set up your plan',
   '/app': 'Today',
 }
@@ -62,6 +65,10 @@ export default function App() {
       return <Auth key="login" mode="login" />
     case '/signup':
       return <Auth key="signup" mode="signup" />
+    case '/forgot':
+      return <ResetPassword key="forgot" />
+    case '/reset':
+      return <ResetPassword key="reset" email={route.query.get('email')} token={route.query.get('token')} />
     case '/welcome':
       // Onboarding saves to the signed-in user's account, so it needs a token.
       return getToken() ? (
@@ -70,7 +77,9 @@ export default function App() {
         <Redirect to="#/login" />
       )
     case '/app':
-      return (
+      return !getToken() ? (
+        <Redirect to="#/login" />
+      ) : (
         <Tracker
           tab={route.query.get('tab') === 'meals' ? 'meals' : 'workout'}
           tour={tourStart(route.query.get('tour'))}
