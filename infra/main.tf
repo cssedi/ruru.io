@@ -2,6 +2,7 @@ data "aws_caller_identity" "current" {}
 data "aws_region" "current" {}
 
 locals {
+  project    = "ruru"
   account_id = data.aws_caller_identity.current.account_id
   region     = data.aws_region.current.region
   secrets    = "/ruru"
@@ -93,6 +94,12 @@ resource "aws_budgets_budget" "monthly" {
   limit_amount = tostring(var.monthly_budget_usd)
   limit_unit   = "USD"
   time_unit    = "MONTHLY"
+
+  # Counts ruru only. It sees nothing until the Project tag is switched on for billing (see README.md).
+  cost_filter {
+    name   = "TagKeyValue"
+    values = [format("user:Project$%s", local.project)]
+  }
 
   dynamic "notification" {
     for_each = { ACTUAL = 80, FORECASTED = 100 }

@@ -24,7 +24,8 @@ terraform {
 provider "aws" {
   region = "af-south-1" # Cape Town: the consent notice promises that people's details stay in South Africa.
 
+  # Splits the AWS bill by project. Every project in the account uses its own value for the same tag.
   default_tags {
-    tags = { Project = "ruru" }
+    tags = { Project = local.project }
   }
 }
