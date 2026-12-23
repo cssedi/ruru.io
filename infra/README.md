@@ -29,7 +29,7 @@ flowchart LR
 | **Total** | **15.04** |
 | **With 15% VAT** | **17.30, about R310 at R17.86 to the dollar** |
 
-Prices checked in December 2026. A budget alert emails you at 80% of $25, and when the month is heading past $25.
+Prices checked in December 2026. A budget alert emails you when ruru reaches 80% of $25, and when its month is heading past $25. It leaves out VAT and anything untagged.
 With `t4g.small` (twice the memory) the total is about R470.
 
 **The trade-off:** with one server, ruru is offline while it restarts or if it breaks. At most a day of data is lost if the data disk fails.
@@ -65,6 +65,15 @@ To turn on AI training plans, add your Anthropic key and deploy again:
 ```bash
 aws ssm put-parameter --region af-south-1 --name /ruru/anthropic-api-key --type SecureString --value "<key>"
 ```
+
+## Costs by project
+
+The AWS account holds more than one project, so everything Terraform makes here is tagged `Project = ruru`. A new project copies the `default_tags` block in `versions.tf` and uses its own name.
+
+- **Tag what Terraform doesn't make.** The domain and its DNS zone are created in the console, so add `Project = ruru` to both by hand.
+- **Switch the tag on for billing, once per account.** The day after the first deploy: Billing and Cost Management, Cost allocation tags, `Project`, Activate. Costs start to split within a day.
+- **See the split:** Cost Explorer, Group by, Tag, `Project`. VAT and a few small charges have no tag, so they show separately.
+- **Keep one budget for the whole account too.** The ruru budget can't see untagged costs.
 
 ## Looking after it
 

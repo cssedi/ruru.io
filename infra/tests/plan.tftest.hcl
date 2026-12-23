@@ -30,6 +30,11 @@ run "plan" {
   }
 
   assert {
+    condition     = one(aws_budgets_budget.monthly.cost_filter).values == tolist(["user:Project$ruru"])
+    error_message = "The budget must count only what's tagged as ruru."
+  }
+
+  assert {
     condition     = aws_route53_record.web.name == "example.co.za" && aws_ebs_volume.data.encrypted
     error_message = "The domain must point at the server and the data disk must be encrypted."
   }

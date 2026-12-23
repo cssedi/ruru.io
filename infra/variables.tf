@@ -4,7 +4,7 @@ variable "domain" {
 }
 
 variable "alert_email" {
-  description = "Gets an email when the bill is heading over budget."
+  description = "Gets an email when ruru is heading over budget."
   type        = string
 }
 
