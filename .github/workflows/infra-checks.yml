@@ -24,6 +24,7 @@ jobs:
         with:
           terraform_version: 1.17.3
           terraform_wrapper: false
+      - run: bash -n bootstrap.sh && shellcheck bootstrap.sh
       - run: terraform fmt -check -recursive -diff
       - run: terraform init -backend=false
       - run: terraform validate

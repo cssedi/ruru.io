@@ -1,11 +1,18 @@
-output "github_variables" {
-  description = "Add these as variables on the GitHub environment called production."
-  value = {
-    AWS_DEPLOY_ROLE = aws_iam_role.deploy.arn
-    AWS_REGISTRY    = local.registry
-    AWS_BUCKET      = aws_s3_bucket.ruru.id
-    AWS_INSTANCE    = aws_instance.server.id
-  }
+# The Deploy workflow reads these after it has applied Terraform.
+output "deploy_role" {
+  value = aws_iam_role.deploy.arn
+}
+
+output "registry" {
+  value = local.registry
+}
+
+output "bucket" {
+  value = aws_s3_bucket.ruru.id
+}
+
+output "instance" {
+  value = aws_instance.server.id
 }
 
 output "url" {

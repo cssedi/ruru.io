@@ -34,31 +34,26 @@ With `t4g.small` (twice the memory) the total is about R470.
 
 **The trade-off:** with one server, ruru is offline while it restarts or if it breaks. At most a day of data is lost if the data disk fails.
 
-## First-time setup
+## How changes reach AWS
 
-You need an AWS account, the [AWS CLI](https://aws.amazon.com/cli/) signed in to it, and [Terraform](https://developer.hashicorp.com/terraform/install) 1.11 or newer.
+Only through the Deploy workflow in GitHub Actions. Nobody runs `terraform apply` or copies files by hand.
+
+1. A merge to `main` starts it, or Actions, Deploy, Run workflow.
+2. **Plan** shows what would change on AWS.
+3. The run waits for approval on the `production` environment. Read the plan first, above all any line that says *destroy* or *replace*.
+4. **Deploy** applies the infrastructure, builds the images and starts the new version.
+
+## First-time setup
 
 1. **Turn on the Cape Town region:** AWS console, Account, AWS Regions, Africa (Cape Town), Enable.
 2. **Buy the domain:** AWS console, Route 53, Registered domains. This also creates its DNS zone. A `.co.za` domain has no privacy protection, so use contact details you don't mind being public.
-3. **Create the bucket that keeps Terraform's state.** Pick a name nobody else has used:
-
-   ```bash
-   aws s3api create-bucket --bucket <state-bucket> --region af-south-1 \
-     --create-bucket-configuration LocationConstraint=af-south-1
-   aws s3api put-bucket-versioning --bucket <state-bucket> --versioning-configuration Status=Enabled
-   ```
-
-4. **Create everything else** from this folder. Read the plan before you type `yes`:
-
-   ```bash
-   cp example.tfvars terraform.tfvars   # then fill it in
-   terraform init -backend-config="bucket=<state-bucket>"
-   terraform apply
-   ```
-
-5. **Set up GitHub:** in the repository settings, create an environment called `production` that only allows the `main` branch, and add the values from `terraform output github_variables` as its variables. Then add a repository variable `DEPLOY_ENABLED` set to `true`.
-6. **Deploy:** GitHub, Actions, Deploy, Run workflow. After that, every merge to `main` deploys itself.
-7. **Ask AWS to lift the email limit:** Amazon SES, Account dashboard, Request production access. Until then, email only reaches addresses you've verified in SES.
+3. **Let GitHub in:** run `bootstrap.sh` once in AWS CloudShell. It creates the bucket for Terraform's state and the role GitHub signs in with.
+4. **Set up GitHub,** in the repository settings:
+   - An environment called `production` that only allows the `main` branch and needs your approval.
+   - Repository secrets `AWS_ACCOUNT_ID` and `ALERT_EMAIL`. They aren't passwords, but this repository's logs are public and GitHub hides secrets in them.
+   - Repository variables `DOMAIN` (`rurufit.co.za`) and `DEPLOY_ENABLED` (`true`).
+5. **Deploy:** GitHub, Actions, Deploy, Run workflow.
+6. **Ask AWS to lift the email limit:** Amazon SES, Account dashboard, Request production access. Until then, email only reaches addresses you've verified in SES.
 
 To turn on AI training plans, add your Anthropic key and deploy again:
 
@@ -75,16 +70,16 @@ The AWS account holds more than one project, so everything Terraform makes here 
 - **See the split:** Cost Explorer, Group by, Tag, `Project`. VAT and a few small charges have no tag, so they show separately.
 - **Keep one budget for the whole account too.** The ruru budget can't see untagged costs.
 
+## Writing Terraform here
+
+- **Tags:** never set `Project` on a resource. The provider's `default_tags` does it.
+- **Modules:** when the same group of resources is needed a second time, move it to `modules/<name>` and call it twice. Until then keep it flat. For example, the second private bucket (workout photos) turns the bucket, its public access block and its rules into a module. Copies of a single resource use `for_each`.
+- **State:** when existing resources move into a module, add `moved` blocks so Terraform doesn't rebuild them.
+
 ## Looking after it
 
-- **Get a shell on the server:** `aws ssm start-session --region af-south-1 --target <AWS_INSTANCE>`. There's no SSH. ruru lives in `/opt/ruru`.
-- **Update the server's system software:** replace the server about once a month. The database is on its own disk and stays. ruru is offline until the deploy finishes.
-
-  ```bash
-  terraform apply -replace=aws_instance.server
-  ```
-
-  Then update `AWS_INSTANCE` in GitHub and run the Deploy workflow.
+- **Get a shell on the server:** `aws ssm start-session --region af-south-1 --target <instance id from the EC2 page>`. There's no SSH. ruru lives in `/opt/ruru`.
+- **Update the server's system software:** replace the server about once a month. Run the Deploy workflow and tick *Replace the server*. The database is on its own disk and stays. ruru is offline until the deploy finishes.
 - **Restore a backup,** in a shell on the server as root:
 
   ```bash

@@ -12,7 +12,7 @@ terraform {
     }
   }
 
-  # The bucket name is passed to `terraform init` (see README.md).
+  # The bucket name is passed to `terraform init` (see .github/workflows/deploy.yml).
   backend "s3" {
     key          = "ruru/terraform.tfstate"
     region       = "af-south-1"
