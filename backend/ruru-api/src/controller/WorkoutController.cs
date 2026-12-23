@@ -19,9 +19,9 @@ namespace ruru_api.controller
         }
 
         [HttpGet]
-        public async Task<IActionResult> GetWorkouts()
+        public async Task<IActionResult> GetWorkouts([FromQuery] DateTime? before)
         {
-            var result = await _workoutService.GetByUserIdAsync(User.GetUserId());
+            var result = await _workoutService.GetByUserIdAsync(User.GetUserId(), before);
 
             if (!result.Succeeded)
             {
@@ -42,6 +42,19 @@ namespace ruru_api.controller
             }
 
             return Ok(result.Value);
+        }
+
+        [HttpDelete("{id:guid}")]
+        public async Task<IActionResult> DeleteWorkout(Guid id)
+        {
+            var result = await _workoutService.DeleteAsync(User.GetUserId(), id);
+
+            if (!result.Succeeded)
+            {
+                return BadRequest(new ErrorResponse(result.Errors));
+            }
+
+            return NoContent();
         }
     }
 }
