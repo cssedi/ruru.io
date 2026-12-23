@@ -34,6 +34,8 @@ ruru.io/
 │       ├── DTOs/             # request/response shapes
 │       └── common/           # shared types (Result)
 ├── frontend/ruru-frontend/   # React web app
+├── deploy/                   # containers and the script that updates the server
+├── infra/                    # Terraform for AWS (see infra/README.md)
 └── docs/rurugileERD.drawio   # database ERD (open with diagrams.net)
 ```
 

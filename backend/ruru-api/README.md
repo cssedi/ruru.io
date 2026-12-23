@@ -181,7 +181,7 @@ The editable ERD is in [`docs/rurugileERD.drawio`](../../docs/rurugileERD.drawio
 
 ## Email
 
-`IEmailSender` has two implementations, chosen in `Program.cs`. `SmtpEmailSender` is used when `Email:Host` is set. Otherwise `LogEmailSender` writes the email to the log in Development, so you can follow reset links locally.
+`IEmailSender` has two implementations, chosen in `Program.cs`. `SesEmailSender` (Amazon SES) is used when `Email:From` is set. Otherwise `LogEmailSender` writes the email to the log in Development, so you can follow reset links locally.
 
 ## Onboarding and consent
 
@@ -201,7 +201,9 @@ Settings are read through `IConfiguration`. Keep secrets in [.NET user secrets](
 | `Api:Authority`, `Api:Audience` | JWT issuer and audience |
 | `Api:ExpireMinutes` | Token lifetime (7 days by default) |
 | `App:WebUrl` | The web app's address, used in emailed links |
-| `Email:Host`, `Email:Port`, `Email:Username`, `Email:Password`, `Email:From` | SMTP provider for emails |
+| `Email:From` | Sender address; turns on Amazon SES |
+| `Api:AuthRequestsPerMinute` | Requests allowed per IP address on `/api/Auth` (20 by default) |
+| `DataProtection:KeysPath` | Folder for the keys that sign reset links; set in production |
 | `Api:ValidIssuers`, `Api:ValidAudiences`, `Api:MetadataAddress` | JWT validation |
 
 ## Exercise catalogue

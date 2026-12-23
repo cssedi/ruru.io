@@ -1,0 +1,57 @@
+# Everything ruru runs in production, on one server. Values come from .env, which deploy.sh writes.
+name: ruru
+
+x-logging: &logging
+  driver: json-file
+  options: { max-size: 10m, max-file: "3" }
+
+services:
+  web:
+    image: ${WEB_IMAGE}
+    restart: unless-stopped
+    ports: ["80:80", "443:443", "443:443/udp"]
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS}
+    volumes:
+      - ${DATA_DIR}/caddy:/data
+    depends_on: [api]
+    logging: *logging
+
+  api:
+    image: ${API_IMAGE}
+    restart: unless-stopped
+    environment:
+      ConnectionStrings__DefaultConnection: Host=db;Database=ruru;Username=ruru;Password=${DB_PASSWORD}
+      Api__Key: ${JWT_KEY}
+      Api__Authority: ${WEB_URL}
+      Api__Audience: ${WEB_URL}
+      App__WebUrl: ${WEB_URL}
+      Email__From: ${EMAIL_FROM}
+      Anthropic__ApiKey: ${ANTHROPIC_API_KEY}
+      DataProtection__KeysPath: /keys
+      # Trust the caller's address and https from Caddy, the only thing that can reach this container.
+      ASPNETCORE_FORWARDEDHEADERS_ENABLED: "true"
+      AWS_REGION: ${AWS_REGION}
+    volumes:
+      - ${DATA_DIR}/keys:/keys
+    depends_on:
+      db: { condition: service_healthy }
+    mem_limit: 450m
+    logging: *logging
+
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    command: postgres -c shared_buffers=64MB -c max_connections=30
+    environment:
+      POSTGRES_DB: ruru
+      POSTGRES_USER: ruru
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - ${DATA_DIR}/postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "ruru", "-d", "ruru"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    logging: *logging

@@ -1,10 +1,14 @@
 using System.Text;
 using System.Text.Json.Serialization;
+using System.Threading.RateLimiting;
+using Amazon.SimpleEmailV2;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.IdentityModel.Tokens;
 using ruru_api.common;
+using ruru_api.controller;
 using ruru_api.DTOs.Auth;
 using ruru_api.services.AuthService;
 using ruru_api.services.OnboardingService;
@@ -105,14 +109,15 @@ builder.Services.AddScoped<IExerciseService, ExerciseService>();
 builder.Services.AddScoped<ITrainingPlanRepository, TrainingPlanRepository>();
 builder.Services.AddScoped<ITrainingPlanService, TrainingPlanService>();
 
-// Email goes through SMTP when it's set up; otherwise it's logged (see LogEmailSender).
-if (string.IsNullOrEmpty(builder.Configuration["Email:Host"]))
+// Email goes through Amazon SES when it's set up; otherwise it's logged (see LogEmailSender).
+if (string.IsNullOrEmpty(builder.Configuration["Email:From"]))
 {
     builder.Services.AddSingleton<IEmailSender, LogEmailSender>();
 }
 else
 {
-    builder.Services.AddSingleton<IEmailSender, SmtpEmailSender>();
+    builder.Services.AddSingleton<IAmazonSimpleEmailServiceV2, AmazonSimpleEmailServiceV2Client>();
+    builder.Services.AddSingleton<IEmailSender, SesEmailSender>();
 }
 
 // AI training plans: Claude through Anthropic's Messages API. Needs Anthropic:ApiKey in user secrets.
@@ -122,12 +127,41 @@ builder.Services.AddHttpClient<IPlanGenerator, AnthropicPlanGenerator>(client =>
     client.Timeout = TimeSpan.FromMinutes(3);
 });
 
+// Password reset links are signed with these keys. Kept on disk in production so a deploy doesn't break sent links.
+if (builder.Configuration["DataProtection:KeysPath"] is { Length: > 0 } keysPath)
+{
+    builder.Services.AddDataProtection().PersistKeysToFileSystem(new DirectoryInfo(keysPath));
+}
+
+// Slows down password guessing and email flooding: a limit per IP address on everything under /api/Auth.
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.OnRejected = async (context, cancellationToken) =>
+        await context.HttpContext.Response.WriteAsJsonAsync(new ErrorResponse("Too many tries. Wait a minute and try again."), cancellationToken);
+    options.AddPolicy(AuthController.RateLimitPolicy, context => RateLimitPartition.GetFixedWindowLimiter(
+        context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+        _ => new FixedWindowRateLimiterOptions
+        {
+            PermitLimit = context.RequestServices.GetRequiredService<IConfiguration>().GetValue("Api:AuthRequestsPerMinute", 20),
+            Window = TimeSpan.FromMinutes(1),
+        }));
+});
+
 // Unhandled exceptions become an ErrorResponse with a matching status code (see GlobalExceptionHandler).
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddProblemDetails();
 
 
 var app = builder.Build();
+
+// `--migrate` updates the database and exits. The deploy runs it before starting the new version.
+if (args.Contains("--migrate"))
+{
+    using var scope = app.Services.CreateScope();
+    await scope.ServiceProvider.GetRequiredService<RuruDbContext>().Database.MigrateAsync();
+    return;
+}
 
 // First in the pipeline so it catches exceptions from everything after it.
 app.UseExceptionHandler();
@@ -179,10 +213,18 @@ app.UseHttpsRedirection();
 
 app.UseCors("OpenPolicy");
 
+app.UseRateLimiter();
+
 app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
+
+// For the deploy: 200 once the API is up and can reach the database.
+app.MapGet("/api/health", async (RuruDbContext database, CancellationToken cancellationToken) =>
+    await database.Database.CanConnectAsync(cancellationToken)
+        ? Results.Ok()
+        : Results.StatusCode(StatusCodes.Status503ServiceUnavailable));
 
 app.Run();
 

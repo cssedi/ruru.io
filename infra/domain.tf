@@ -1,0 +1,36 @@
+# Registering the domain in the AWS console creates this zone; Terraform only adds records to it.
+data "aws_route53_zone" "ruru" {
+  name = var.domain
+}
+
+resource "aws_route53_record" "web" {
+  zone_id = data.aws_route53_zone.ruru.zone_id
+  name    = var.domain
+  type    = "A"
+  ttl     = 300
+  records = [aws_eip.server.public_ip]
+}
+
+# --- Email: proves to mail providers that ruru may send from this domain ----------------------------------------------
+
+resource "aws_sesv2_email_identity" "domain" {
+  email_identity = var.domain
+}
+
+resource "aws_route53_record" "dkim" {
+  count   = 3
+  zone_id = data.aws_route53_zone.ruru.zone_id
+  name    = "${aws_sesv2_email_identity.domain.dkim_signing_attributes[0].tokens[count.index]}._domainkey.${var.domain}"
+  type    = "CNAME"
+  ttl     = 1800
+  # Cape Town has its own DKIM domain; most other regions use dkim.amazonses.com.
+  records = ["${aws_sesv2_email_identity.domain.dkim_signing_attributes[0].tokens[count.index]}.dkim.${local.region}.amazonses.com"]
+}
+
+resource "aws_route53_record" "dmarc" {
+  zone_id = data.aws_route53_zone.ruru.zone_id
+  name    = "_dmarc.${var.domain}"
+  type    = "TXT"
+  ttl     = 1800
+  records = ["v=DMARC1; p=quarantine"]
+}
