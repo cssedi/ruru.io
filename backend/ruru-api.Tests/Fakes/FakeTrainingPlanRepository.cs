@@ -20,7 +20,8 @@ public class FakeTrainingPlanRepository : ITrainingPlanRepository
         return Task.CompletedTask;
     }
 
-    public void Remove(TrainingPlan plan) => Plans.Remove(plan);
+    public Task<List<DateTime>> GetCreationTimesAsync(Guid userId, DateTime since) =>
+        Task.FromResult(Plans.Where(p => p.UserId == userId && p.CreatedAt > since).Select(p => p.CreatedAt).Order().ToList());
 
     public Task SaveChangesAsync() => Task.CompletedTask;
 }

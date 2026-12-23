@@ -14,8 +14,9 @@ The repo has two parts:
 - **Auth:** register and log in are wired end to end (React form, then API, then Identity). The web app stores the returned token and sends it as a bearer token.
 - **Onboarding:** after first sign-in, users see a POPIA consent notice, an 18-question setup and a short walkthrough of the app. Answers are stored on `UserProfile`.
 - **Workouts:** log sets against the 500-exercise catalogue, save the session, and see or delete past ones. The unfinished workout is kept in the browser, so a refresh doesn't lose it.
-- **AI training plan:** optional, and off until an Anthropic API key is set.
-- **Nutrition:** frontend only for now; no API or database tables yet.
+- **AI training plan:** optional, limited to 5 plans per person every 30 days, and off until an Anthropic API key is set.
+- **Settings:** see and change setup answers, and withdraw either consent.
+- **Food:** hidden behind `FOOD_ENABLED` in `src/features.ts` until meals can be saved. There's no API or database for it yet.
 
 ## Repository layout
 
@@ -106,5 +107,5 @@ dotnet ef database update
 
 ## Conventions
 
-- **Frontend routing** is a small hash router in `src/App.tsx`: `#/`, `#/login`, `#/signup`, `#/forgot`, `#/reset`, `#/app?tab=workout|meals`.
+- **Frontend routing** is a small hash router in `src/App.tsx`: `#/`, `#/login`, `#/signup`, `#/forgot`, `#/reset`, `#/app`, `#/settings`.
 - **Frontend forms** use React 19 actions (`useActionState`); see `src/pages/Auth.tsx`.

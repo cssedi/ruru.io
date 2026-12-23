@@ -9,7 +9,10 @@ public enum TrainingPlanStatus
     Saved,
 
     /// <summary>A plan the user saved before replacing it with a newer one.</summary>
-    Archived
+    Archived,
+
+    /// <summary>A draft the user discarded or replaced. Its content is wiped; the row only counts towards the limit.</summary>
+    Discarded
 }
 
 /// <summary>An AI-generated training plan. The plan itself is stored as JSON in <see cref="Content"/>.</summary>
@@ -30,4 +33,12 @@ public class TrainingPlan
 
     public DateTime CreatedAt { get; set; }
     public DateTime? SavedAt { get; set; }
+
+    /// <summary>Wipes the plan and keeps only when it was made, so generating and discarding still counts.</summary>
+    public void Discard()
+    {
+        Status = TrainingPlanStatus.Discarded;
+        Title = "";
+        Content = "{}";
+    }
 }

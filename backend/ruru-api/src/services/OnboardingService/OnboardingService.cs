@@ -11,7 +11,7 @@ public class OnboardingService : IOnboardingService
     /// Version of the consent text shown in the app (frontend: src/onboarding/consent.ts).
     /// Bump both together whenever the wording changes.
     /// </summary>
-    public const string CurrentConsentVersion = "2026-11-12";
+    public const string CurrentConsentVersion = "2026-12-23";
 
     private static readonly int[] WorkoutMinuteOptions = [15, 30, 45, 60, 90];
 

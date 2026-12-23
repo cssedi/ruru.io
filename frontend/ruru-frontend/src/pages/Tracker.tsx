@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Logo, ThemeToggle } from '../components'
 import { Walkthrough, type WalkthroughStep } from '../walkthrough'
+import { FOOD_ENABLED } from '../features'
 import { clearToken } from '../services/session'
 import { clearDraft } from '../services/workoutDraft'
 import { uid } from '../data'
@@ -75,7 +76,10 @@ export default function Tracker({ tab, tour = null, planOpen = false }: TrackerP
   useEffect(() => () => clearTimeout(timer.current), [])
 
   const tourSteps = useMemo(
-    () => (tour === 'meals' ? [...MEALS_TOUR, ...WORKOUT_TOUR, TABS_STEP] : [...WORKOUT_TOUR, ...MEALS_TOUR, TABS_STEP]),
+    () => {
+      if (!FOOD_ENABLED) return WORKOUT_TOUR
+      return tour === 'meals' ? [...MEALS_TOUR, ...WORKOUT_TOUR, TABS_STEP] : [...WORKOUT_TOUR, ...MEALS_TOUR, TABS_STEP]
+    },
     [tour],
   )
   // The walkthrough changes the tab through the URL, like the tab links do.
@@ -93,19 +97,22 @@ export default function Tracker({ tab, tour = null, planOpen = false }: TrackerP
         <Logo href="#/app" />
         <p className="today">{today}</p>
         <nav className="topbar-actions" aria-label="Account">
+          <a className="link" href="#/settings">Settings</a>
           <a className="link" href="#/" onClick={logOut}>Log out</a>
           <ThemeToggle />
         </nav>
       </header>
 
-      <nav className="tabs" aria-label="Sections">
-        <a href="#/app?tab=workout" aria-current={tab === 'workout' ? 'page' : undefined}>Workout</a>
-        <a href="#/app?tab=meals" aria-current={tab === 'meals' ? 'page' : undefined}>Food</a>
-      </nav>
+      {FOOD_ENABLED && (
+        <nav className="tabs" aria-label="Sections">
+          <a href="#/app?tab=workout" aria-current={tab === 'workout' ? 'page' : undefined}>Workout</a>
+          <a href="#/app?tab=meals" aria-current={tab === 'meals' ? 'page' : undefined}>Food</a>
+        </nav>
+      )}
 
       <main className="tracker-main">
         <WorkoutTab active={tab === 'workout'} notify={notify} planOpen={planOpen} />
-        <MealsTab active={tab === 'meals'} notify={notify} />
+        {FOOD_ENABLED && <MealsTab active={tab === 'meals'} notify={notify} />}
       </main>
 
       <div className="toast-region" aria-live="polite">

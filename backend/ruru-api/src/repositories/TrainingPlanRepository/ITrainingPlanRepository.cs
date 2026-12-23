@@ -8,6 +8,8 @@ public interface ITrainingPlanRepository
     Task<TrainingPlan?> GetAsync(Guid id, Guid userId);
     Task<List<TrainingPlan>> GetByStatusAsync(Guid userId, TrainingPlanStatus status);
     Task AddAsync(TrainingPlan plan);
-    void Remove(TrainingPlan plan);
+
+    /// <summary>When each of the user's plans since this time was made, oldest first. Discarded ones count too.</summary>
+    Task<List<DateTime>> GetCreationTimesAsync(Guid userId, DateTime since);
     Task SaveChangesAsync();
 }

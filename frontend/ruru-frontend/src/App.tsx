@@ -3,7 +3,9 @@ import Landing from './pages/Landing'
 import Auth from './pages/Auth'
 import Tracker from './pages/Tracker'
 import ResetPassword from './pages/ResetPassword'
+import Settings from './pages/Settings'
 import Onboarding from './pages/Onboarding'
+import { FOOD_ENABLED } from './features'
 import { getToken } from './services/session'
 
 interface Route {
@@ -11,7 +13,7 @@ interface Route {
   query: URLSearchParams
 }
 
-// Tiny hash router: #/ , #/login , #/signup , #/forgot , #/reset?email=…&token=… , #/welcome?edit=sleep&return=… , #/app?tab=meals&tour=meals , #/app?plan=1
+// Tiny hash router: #/ , #/login , #/signup , #/forgot , #/reset?email=…&token=… , #/welcome?edit=sleep&return=… , #/app?tab=meals&tour=meals , #/app?plan=1 , #/settings
 function parse(): Route {
   const raw = window.location.hash.replace(/^#/, '') || '/'
   const [path, qs = ''] = raw.split('?')
@@ -25,6 +27,7 @@ const TITLES: Record<string, string> = {
   '/reset': 'Choose a new password',
   '/welcome': 'Set up your plan',
   '/app': 'Today',
+  '/settings': 'Settings',
 }
 
 /** `tour=workout` or `tour=meals` runs the walkthrough starting on that tab (`tour=1` is the old form). */
@@ -35,7 +38,7 @@ function tourStart(value: string | null): 'workout' | 'meals' | null {
 
 /** Only allow returning into the app itself, never to another site. */
 function safeReturn(value: string | null): string {
-  return value && value.startsWith('#/app') ? value : '#/app'
+  return value && (value.startsWith('#/app') || value === '#/settings') ? value : '#/app'
 }
 
 function Redirect({ to }: { to: string }) {
@@ -57,7 +60,7 @@ export default function App() {
 
   useEffect(() => {
     const title = TITLES[route.path]
-    document.title = title ? `${title} | ruru` : 'ruru | Train and eat on one screen'
+    document.title = title ? `${title} | ruru` : 'ruru | Log your training'
   }, [route.path])
 
   switch (route.path) {
@@ -76,12 +79,14 @@ export default function App() {
       ) : (
         <Redirect to="#/login" />
       )
+    case '/settings':
+      return getToken() ? <Settings /> : <Redirect to="#/login" />
     case '/app':
       return !getToken() ? (
         <Redirect to="#/login" />
       ) : (
         <Tracker
-          tab={route.query.get('tab') === 'meals' ? 'meals' : 'workout'}
+          tab={FOOD_ENABLED && route.query.get('tab') === 'meals' ? 'meals' : 'workout'}
           tour={tourStart(route.query.get('tour'))}
           planOpen={route.query.get('plan') === '1'}
         />

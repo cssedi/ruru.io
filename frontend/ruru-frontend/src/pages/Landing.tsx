@@ -35,12 +35,12 @@ export default function Landing() {
         <section className="hero" id="main-hero" tabIndex={-1} aria-labelledby="hero-title">
           <div className="hero-copy">
             <h1 id="hero-title" className="hero-title">
-              <span className="wide">Lift on one side.</span>
-              <span className="narrow">Eat on the other.</span>
+              <span className="wide">Log every lift.</span>
+              <span className="narrow">Food comes next.</span>
             </h1>
             <p className="lede">
-              ruru keeps your training log and your food log side by side, so the
-              plate always answers to the bar.
+              ruru keeps every set you do, so you always know what to beat. A food
+              log made for South African meals is on its way.
             </p>
             <div className="hero-ctas">
               <a className="btn btn-primary" href="#/signup">Create account</a>
@@ -68,7 +68,7 @@ export default function Landing() {
               <p className="pane-foot">Volume <b>{fmt(sets.filter((s) => s.done).reduce((a, s) => a + s.kg * s.reps, 0))} kg</b></p>
             </div>
             <div className="pane">
-              <p className="pane-kicker">Lunch</p>
+              <p className="pane-kicker">Lunch · coming soon</p>
               <h2 className="pane-title"><span className="kcal-num">{fmt(lunchTotal.kcal)}</span> kcal</h2>
               <ul className="food-mini">
                 {lunch.map((x) => (
@@ -81,18 +81,18 @@ export default function Landing() {
         </section>
 
         <section className="explain" aria-labelledby="explain-title">
-          <h2 id="explain-title" className="section-title">Two logs, one day</h2>
+          <h2 id="explain-title" className="section-title">Training now, food next</h2>
           <div className="explain-cols">
             <div>
               <h3>Training</h3>
               <ul className="plain">
                 <li>Log weight and reps set by set, tick them off as you go.</li>
                 <li>See the total volume for the session while you train.</li>
-                <li>Pick from common lifts instead of typing names.</li>
+                <li>Pick from 500 exercises instead of typing names.</li>
               </ul>
             </div>
             <div>
-              <h3>Food</h3>
+              <h3>Food, coming soon</h3>
               <ul className="plain">
                 <li>Enter grams. Calories and macros work themselves out.</li>
                 <li>Every meal shows its own calorie total.</li>
@@ -103,7 +103,7 @@ export default function Landing() {
         </section>
 
         <section className="local" aria-labelledby="local-title">
-          <h2 id="local-title" className="section-title">The food you actually eat is already in the list</h2>
+          <h2 id="local-title" className="section-title">The food you actually eat, coming soon</h2>
           <ul className="chips">
             {localFoods.map((f, i) => (
               <li key={f} className={`chip tone-${(['p', 'c', 'f'] as const)[i % 3]}`}><span className="dot" aria-hidden="true" />{f}</li>

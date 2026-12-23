@@ -12,7 +12,7 @@
   consent shows which text the user agreed to.
 */
 
-export const CONSENT_VERSION = '2026-11-12'
+export const CONSENT_VERSION = '2026-12-23'
 
 export const RESPONSIBLE_PARTY = '[Company name]'
 export const CONTACT_EMAIL = '[privacy@your-domain.co.za]'
@@ -47,7 +47,7 @@ export const CONSENT_POINTS: ConsentPoint[] = [
     heading: 'Your choice',
     body:
       'Answering is voluntary. Choose “Not right now” and you can still use ruru with general targets. ' +
-      `You can withdraw your consent at any time by emailing ${CONTACT_EMAIL}, and we’ll delete these details.`,
+      `You can withdraw your consent at any time in Settings or by emailing ${CONTACT_EMAIL}, and we’ll delete these details.`,
   },
   {
     heading: 'Your rights',
