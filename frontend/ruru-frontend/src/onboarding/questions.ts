@@ -1,4 +1,5 @@
 import { dateOfBirthError } from '../age'
+import { FOOD_ENABLED } from '../features'
 import type { IOnboardingAnswers } from '../models/Onboarding'
 
 /*
@@ -69,7 +70,7 @@ export interface Section {
   questions: Question[]
 }
 
-export const SECTIONS: Section[] = [
+const ALL_SECTIONS: Section[] = [
   {
     id: 'about',
     title: 'About you',
@@ -320,6 +321,9 @@ export const SECTIONS: Section[] = [
   },
 ]
 
+// Eating habits aren't used while food is off, so they aren't asked for.
+export const SECTIONS = ALL_SECTIONS.filter((s) => FOOD_ENABLED || (s.id !== 'nutrition' && s.id !== 'start'))
+
 /** Every question in order, with where it sits, for stepping through. */
 export const STEPS = SECTIONS.flatMap((section, sectionIndex) =>
   section.questions.map((question, indexInSection) => ({ section, sectionIndex, question, indexInSection })),
@@ -350,5 +354,22 @@ export function isAnswered(question: Question, answers: IOnboardingAnswers, none
       return answers.dateOfBirth !== null && answers.dateOfBirth !== ''
     case 'single':
       return answers[question.key] !== null
+  }
+}
+
+/** A saved answer in words for the settings screen, or null when it hasn't been answered. */
+export function answerText(question: Question, answers: IOnboardingAnswers): string | null {
+  switch (question.kind) {
+    case 'number': {
+      const value = answers[question.key]
+      return value === null ? null : `${value} ${question.unit}`
+    }
+    case 'date':
+      return answers.dateOfBirth && new Date(`${answers.dateOfBirth}T00:00:00`).toLocaleDateString('en-ZA', { dateStyle: 'long' })
+    default: {
+      const answer = answers[question.key]
+      const picked = question.options.filter((o) => (Array.isArray(answer) ? (answer as (string | number)[]).includes(o.value) : o.value === answer))
+      return picked.length > 0 ? picked.map((o) => o.label).join(', ') : null
+    }
   }
 }

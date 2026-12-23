@@ -152,7 +152,28 @@ public class TrainingPlanServiceTests
         await _service.GenerateAsync(_userId, CancellationToken.None);
         var second = await _service.GenerateAsync(_userId, CancellationToken.None);
 
-        Assert.Equal(second.Value!.Id, Assert.Single(_plans.Plans).Id);
+        Assert.Equal(second.Value!.Id, Assert.Single(_plans.Plans, p => p.Status == TrainingPlanStatus.Draft).Id);
+    }
+
+    [Fact]
+    public async Task Generate_StopsAtTheLimit_EvenWhenPlansWereDiscarded()
+    {
+        AddProfile();
+        await GiveAiConsentAsync();
+        for (var i = 0; i < TrainingPlanService.PlanLimit; i++)
+        {
+            var draft = await _service.GenerateAsync(_userId, CancellationToken.None);
+            await _service.DiscardAsync(_userId, draft.Value!.Id);
+        }
+
+        var blocked = await _service.GenerateAsync(_userId, CancellationToken.None);
+
+        Assert.False(blocked.Succeeded);
+        Assert.Equal(TrainingPlanService.PlanLimit, _generator.Requests.Count);
+
+        // Once the oldest one is out of the window, there's room for one more.
+        _plans.Plans[0].CreatedAt = DateTime.UtcNow.AddDays(-TrainingPlanService.LimitDays - 1);
+        Assert.True((await _service.GenerateAsync(_userId, CancellationToken.None)).Succeeded);
     }
 
     [Fact]
@@ -185,7 +206,7 @@ public class TrainingPlanServiceTests
     }
 
     [Fact]
-    public async Task Discard_DeletesTheDraft()
+    public async Task Discard_WipesTheDraft()
     {
         AddProfile();
         await GiveAiConsentAsync();
@@ -194,7 +215,9 @@ public class TrainingPlanServiceTests
         var result = await _service.DiscardAsync(_userId, draft.Id);
 
         Assert.True(result.Succeeded);
-        Assert.Empty(_plans.Plans);
+        var row = Assert.Single(_plans.Plans);
+        Assert.Equal(TrainingPlanStatus.Discarded, row.Status);
+        Assert.Equal("{}", row.Content);
         Assert.Null((await _service.GetCurrentAsync(_userId)).Value);
     }
 

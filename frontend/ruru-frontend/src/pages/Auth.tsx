@@ -34,7 +34,7 @@ interface AuthCopy {
 const COPY: Record<AuthMode, AuthCopy> = {
   login: {
     greet: 'Sawubona.',
-    line: 'Your sets and meals are where you left them.',
+    line: 'Your workouts are where you left them.',
     title: 'Log in',
     submit: 'Log in',
     busy: 'Logging in…',

@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Text.RegularExpressions;
@@ -18,6 +19,10 @@ public class TrainingPlanService : ITrainingPlanService
     /// Bump both together whenever the wording changes.
     /// </summary>
     public const string CurrentAiConsentVersion = "2026-11-14";
+
+    /// <summary>Every plan costs money, so each user gets this many per <see cref="LimitDays"/> days.</summary>
+    public const int PlanLimit = 5;
+    public const int LimitDays = 30;
 
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web)
     {
@@ -95,6 +100,14 @@ public class TrainingPlanService : ITrainingPlanService
             return Result<TrainingPlanResponse>.Failure($"Still needed: {string.Join(", ", missing)}.");
         }
 
+        var recent = await _planRepository.GetCreationTimesAsync(userId, DateTime.UtcNow.AddDays(-LimitDays));
+        if (recent.Count >= PlanLimit)
+        {
+            var next = recent[^PlanLimit].AddDays(LimitDays);
+            return Result<TrainingPlanResponse>.Failure(
+                $"You can create {PlanLimit} plans every {LimitDays} days. You can create your next one on {next.ToString("d MMMM", CultureInfo.InvariantCulture)}.");
+        }
+
         var profile = (await _profileRepository.GetProfileAsync(userId))!;
         var request = await BuildRequestAsync(profile);
         if (request.Catalogue.Count == 0)
@@ -125,7 +138,7 @@ public class TrainingPlanService : ITrainingPlanService
         // Only one draft at a time: a new one replaces the last.
         foreach (var draft in await _planRepository.GetByStatusAsync(userId, TrainingPlanStatus.Draft))
         {
-            _planRepository.Remove(draft);
+            draft.Discard();
         }
 
         var entity = new TrainingPlan
@@ -179,7 +192,7 @@ public class TrainingPlanService : ITrainingPlanService
             return Result<bool>.Failure("We couldn't find that draft plan.");
         }
 
-        _planRepository.Remove(plan);
+        plan.Discard();
         await _planRepository.SaveChangesAsync();
 
         return Result<bool>.Success(true);

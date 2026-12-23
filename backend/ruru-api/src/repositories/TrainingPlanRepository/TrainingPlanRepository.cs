@@ -27,7 +27,12 @@ public class TrainingPlanRepository : ITrainingPlanRepository
         await _context.TrainingPlan.AddAsync(plan);
     }
 
-    public void Remove(TrainingPlan plan) => _context.TrainingPlan.Remove(plan);
+    public Task<List<DateTime>> GetCreationTimesAsync(Guid userId, DateTime since) =>
+        _context.TrainingPlan
+            .Where(p => p.UserId == userId && p.CreatedAt > since)
+            .OrderBy(p => p.CreatedAt)
+            .Select(p => p.CreatedAt)
+            .ToListAsync();
 
     public Task SaveChangesAsync() => _context.SaveChangesAsync();
 }

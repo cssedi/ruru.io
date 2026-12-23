@@ -58,7 +58,7 @@ export interface IGeneratedPlan {
   safetyNotes: string[]
 }
 
-export type TrainingPlanStatus = 'Draft' | 'Saved' | 'Archived'
+export type TrainingPlanStatus = 'Draft' | 'Saved' | 'Archived' | 'Discarded'
 
 export interface ITrainingPlan {
   id: string
