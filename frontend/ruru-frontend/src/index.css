@@ -5,24 +5,27 @@
 :root {
   --indigo: #2a3580;
   --yellow: #f2b526;
-  --red: #d1343f;
-  --green: #1f8a5b;
+  --red: #bf2632;
+  --green: #187a4f;
 
-  --bg: #f1f2f7;
+  --bg: #fff6e3;
   --surface: #ffffff;
-  --surface-2: #e7e9f2;
+  --surface-2: #fcebc6;
   --ink: #12153a;
-  --ink-2: #4b5075;
-  --line: #d3d6e4;
+  --ink-2: #55506b;
+  --line: #e6d3a6;
   --brand: var(--indigo);
   --on-brand: #ffffff;
   --focus: #2a3580;
   --logo-pot: var(--indigo);
   --mark-line: #12153a;
+  --logo-lid: #d1343f;
+  --tick: #ffffff;
+  --control: #94804c;
   --edge: #12153a;
-  --bead-off: #dcdfeb;
+  --bead-off: #eadfc6;
   --bead-k: var(--indigo);
-  --shadow: 0 1px 0 #d3d6e4, 0 8px 24px -16px rgb(18 21 58 / 0.35);
+  --shadow: 0 1px 0 #e6d3a6, 0 8px 24px -16px rgb(18 21 58 / 0.35);
 
   --display: 'Anybody', 'Arial Narrow', sans-serif;
   --body: 'Hanken Grotesk', system-ui, sans-serif;
@@ -43,21 +46,25 @@
 }
 
 :root[data-theme='dark'] {
-  --bg: #0c0f2b;
-  --surface: #151a42;
-  --surface-2: #1d2353;
-  --ink: #eef0fa;
-  --ink-2: #a6abcf;
-  --line: #2b3168;
+  --bg: #0b0e24;
+  --surface: #161b3d;
+  --surface-2: #212852;
+  --ink: #f4f5fb;
+  --ink-2: #aeb4d6;
+  --line: #333b70;
   --brand: var(--yellow);
   --on-brand: #12153a;
   --focus: #f2b526;
   --logo-pot: var(--yellow);
   --mark-line: #070920;
-  --edge: #4a5199;
+  --edge: #414a86;
   --bead-off: #262c5e;
   --bead-k: #eef0fa;
   --shadow: 0 1px 0 #2b3168, 0 10px 30px -18px rgb(0 0 0 / 0.8);
+  --red: #ff6b6b;
+  --green: #3dbb82;
+  --tick: #0b0e24;
+  --control: #6c76b8;
 }
 
 *,
@@ -656,7 +663,7 @@ input {
   max-width: 7ch;
   min-height: 44px;
   padding: 6px 8px;
-  border: 1.5px solid var(--line);
+  border: 1.5px solid var(--control);
   border-radius: var(--r-sm);
   background: var(--surface);
   font-variant-numeric: tabular-nums;
@@ -671,7 +678,7 @@ input {
   width: 26px;
   height: 26px;
   border-radius: 50%;
-  border: 2px solid var(--line);
+  border: 2px solid var(--control);
   background: var(--surface);
   transition: background-color 0.15s, border-color 0.15s;
 }
@@ -685,7 +692,7 @@ input {
   content: '';
   width: 9px;
   height: 5px;
-  border: solid #fff;
+  border: solid var(--tick);
   border-width: 0 0 2.5px 2.5px;
   transform: translateY(-1px) rotate(-45deg);
 }
@@ -2018,4 +2025,40 @@ input {
 }
 .settings-action p {
   flex: 1 1 260px;
+}
+
+/* Light mode is shweshwe: an indigo header and workout card on a cream page. Dark mode stays plain and marigold. */
+:root:not([data-theme='dark']) .app-bar {
+  --focus: var(--yellow);
+  --logo-pot: var(--yellow);
+  --ink-2: #d5daf5;
+  --line: #7480cf;
+  background: var(--indigo);
+  color: #fff;
+}
+:root:not([data-theme='dark']) .menu > .theme-toggle {
+  border-color: #7480cf;
+  background: transparent;
+  color: #fff;
+}
+:root:not([data-theme='dark']) .menu > .theme-toggle:hover {
+  border-color: #fff;
+}
+:root:not([data-theme='dark']) .menu-list {
+  --focus: var(--indigo);
+  --ink-2: #55506b;
+  --line: #e6d3a6;
+}
+:root:not([data-theme='dark']) .workout-panel > .panel-head {
+  --ink-2: #d5daf5;
+  --focus: var(--yellow);
+  background: linear-gradient(90deg, var(--indigo) 60%, transparent), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Cg fill='white' fill-opacity='.5'%3E%3Cpath d='M8 3l2.6 5L8 13 5.4 8z'/%3E%3Ccircle cx='24' cy='8' r='1.6'/%3E%3Cpath d='M24 19l2.6 5-2.6 5-2.6-5z'/%3E%3Ccircle cx='8' cy='24' r='1.6'/%3E%3C/g%3E%3C/svg%3E") var(--indigo);
+  box-shadow: 5px 5px 0 var(--yellow);
+  color: #fff;
+}
+:root:not([data-theme='dark']) .workout-panel > .panel-head dd {
+  color: var(--yellow);
+}
+:root:not([data-theme='dark']) .block {
+  border: 2px solid var(--edge);
 }

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { AppMenu, Logo } from '../components'
+import { AppMenu, Logo, SteppedBand } from '../components'
 import { Walkthrough, type WalkthroughStep } from '../walkthrough'
 import { FOOD_ENABLED } from '../features'
 import { uid } from '../data'
@@ -90,6 +90,7 @@ export default function Tracker({ tab, tour = null, planOpen = false }: TrackerP
         <p className="today">{today}</p>
         <AppMenu current="workouts" />
       </header>
+      <SteppedBand />
 
       {FOOD_ENABLED && (
         <nav className="tabs" aria-label="Sections">

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { AppMenu, Logo } from '../components'
+import { AppMenu, Logo, SteppedBand } from '../components'
 import { EMPTY_ANSWERS, type IOnboardingStatus } from '../models/Onboarding'
 import type { IPlanReadiness } from '../models/TrainingPlan'
 import { SECTIONS, answerText } from '../onboarding/questions'
@@ -60,6 +60,7 @@ export default function Settings() {
         <Logo href="#/app" />
         <AppMenu current="settings" />
       </header>
+      <SteppedBand />
 
       <main className="settings">
         <h1>Settings</h1>
