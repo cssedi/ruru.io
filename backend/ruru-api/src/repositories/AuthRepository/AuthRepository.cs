@@ -120,4 +120,27 @@ public class AuthRepository : IAuthRepository
         await _userManager.SetLockoutEndDateAsync(user, null);
         return Result<User>.Success(user);
     }
+
+    public async Task<Result<User>> DeleteUser(Guid userId, string password)
+    {
+        var user = await _userManager.FindByIdAsync(userId.ToString());
+        if (user is null)
+        {
+            return Result<User>.Failure("This account no longer exists.");
+        }
+
+        // Counts towards the same lockout as logging in, so the password can't be guessed here either.
+        var check = await _signInManager.CheckPasswordSignInAsync(user, password, lockoutOnFailure: true);
+        if (!check.Succeeded)
+        {
+            return Result<User>.Failure(check.IsLockedOut
+                ? "Too many wrong passwords. Try again in a few minutes."
+                : "That password isn't right.");
+        }
+
+        var result = await _userManager.DeleteAsync(user);
+        return result.Succeeded
+            ? Result<User>.Success(user)
+            : Result<User>.Failure(result.Errors.Select(e => e.Description));
+    }
 }

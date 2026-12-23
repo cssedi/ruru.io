@@ -13,4 +13,7 @@ public interface IAuthRepository
 
     /// <summary>Sets a new password. Also ends every session, because it changes the user's security stamp.</summary>
     public Task<Result<User>> ResetPassword(User user, string token, string newPassword);
+
+    /// <summary>Deletes the account and, through the database's cascade rules, everything saved with it.</summary>
+    public Task<Result<User>> DeleteUser(Guid userId, string password);
 }

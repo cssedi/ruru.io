@@ -97,6 +97,47 @@ public class AuthApiTests : IClassFixture<RuruApiFactory>
     }
 
     [Fact]
+    public async Task DeleteAccount_EndsTheSessionAndFreesTheEmail()
+    {
+        var (client, email) = await _factory.CreateSignedInClientAsync();
+        var (other, _) = await _factory.CreateSignedInClientAsync();
+
+        var response = await client.PostAsJsonAsync("/api/auth/delete-account", new { password = "test123##" });
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await client.GetAsync("/api/workout")).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await other.GetAsync("/api/workout")).StatusCode);
+        var again = await _factory.CreateClient().PostAsJsonAsync("/api/auth/register", RuruApiFactory.RegisterBody(email));
+        Assert.Equal(HttpStatusCode.OK, again.StatusCode);
+    }
+
+    [Fact]
+    public async Task DeleteAccount_WithTheWrongPassword_KeepsTheAccountAndLocksAfterFive()
+    {
+        var (client, _) = await _factory.CreateSignedInClientAsync();
+
+        var first = await client.PostAsJsonAsync("/api/auth/delete-account", new { password = "wrong-password1#" });
+        for (var i = 0; i < 4; i++)
+        {
+            await client.PostAsJsonAsync("/api/auth/delete-account", new { password = "wrong-password1#" });
+        }
+        var locked = await client.PostAsJsonAsync("/api/auth/delete-account", new { password = "test123##" });
+
+        Assert.Equal(HttpStatusCode.BadRequest, first.StatusCode);
+        Assert.Equal("That password isn't right.", await MessageAsync(first));
+        Assert.Contains("Too many", await MessageAsync(locked));
+        Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("/api/workout")).StatusCode);
+    }
+
+    [Fact]
+    public async Task DeleteAccount_WithoutSigningIn_ReturnsUnauthorized()
+    {
+        var response = await _factory.CreateClient().PostAsJsonAsync("/api/auth/delete-account", new { password = "test123##" });
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
+
+    [Fact]
     public async Task Register_WithoutDateOfBirth_ReturnsBadRequest()
     {
         var response = await _factory.CreateClient().PostAsJsonAsync("/api/auth/register", RuruApiFactory.RegisterBody(NewEmail(), dateOfBirth: null));
