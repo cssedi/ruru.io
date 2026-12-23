@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Logo, ThemeToggle } from '../components'
+import { AppMenu, Logo } from '../components'
 import { EMPTY_ANSWERS, type IOnboardingStatus } from '../models/Onboarding'
 import type { IPlanReadiness } from '../models/TrainingPlan'
 import { SECTIONS, answerText } from '../onboarding/questions'
@@ -58,10 +58,7 @@ export default function Settings() {
     <div className="page">
       <header className="topbar app-bar">
         <Logo href="#/app" />
-        <nav className="topbar-actions" aria-label="Account">
-          <a className="link" href="#/app">Back to workouts</a>
-          <ThemeToggle />
-        </nav>
+        <AppMenu current="settings" />
       </header>
 
       <main className="settings">

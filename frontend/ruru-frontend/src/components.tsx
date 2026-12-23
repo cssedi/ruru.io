@@ -1,5 +1,7 @@
-import { useEffect, useState, type ReactElement } from 'react'
+import { useEffect, useRef, useState, type ReactElement } from 'react'
 import { fmt } from './data'
+import { clearToken } from './services/session'
+import { clearDraft } from './services/workoutDraft'
 
 export type Theme = 'light' | 'dark'
 export type Tone = 'k' | 'p' | 'c' | 'f'
@@ -39,7 +41,8 @@ function readTheme(): Theme {
   return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
 }
 
-export function ThemeToggle() {
+/** The current theme, applied to the page and remembered on this device. */
+function useTheme(): [next: Theme, toggle: () => void] {
   const [theme, setTheme] = useState<Theme>(readTheme)
 
   useEffect(() => {
@@ -56,25 +59,117 @@ export function ThemeToggle() {
   }, [theme])
 
   const next: Theme = theme === 'dark' ? 'light' : 'dark'
+  return [next, () => setTheme(next)]
+}
+
+export function ThemeToggle() {
+  const [next, toggle] = useTheme()
   return (
     <button
       type="button"
       className="theme-toggle"
-      onClick={() => setTheme(next)}
+      onClick={toggle}
       aria-label={`Switch to ${next} mode`}
       title={`Switch to ${next} mode`}
     >
-      <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
-        {theme === 'dark' ? (
-          <g fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-            <circle cx="12" cy="12" r="4.5" />
-            <path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" />
-          </g>
-        ) : (
-          <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
-        )}
-      </svg>
+      <ThemeIcon next={next} />
     </button>
+  )
+}
+
+/** The theme you'd switch to: a sun for light, a moon for dark. */
+function ThemeIcon({ next }: { next: Theme }) {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+      {next === 'light' ? (
+        <g fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+          <circle cx="12" cy="12" r="4.5" />
+          <path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" />
+        </g>
+      ) : (
+        <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
+      )}
+    </svg>
+  )
+}
+
+/** Also drops the unfinished workout, so the next person on this device doesn't see it. */
+function logOut() {
+  clearToken()
+  clearDraft()
+}
+
+const ICONS = {
+  workouts: 'M6 7v10M3 9.5v5M18 7v10M21 9.5v5M6 12h12',
+  settings: 'M4 7h9M19 7h1M4 17h1M11 17h9M16 4.5v5M8 14.5v5',
+  logOut: 'M10 4H5v16h5M14 8l4 4-4 4M18 12H9',
+}
+
+function MenuIcon({ d }: { d: string }) {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+      <path d={d} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
+/** The signed-in menu: everything that isn't logging a workout. Closes on a choice, Escape or a tap outside. */
+export function AppMenu({ current }: { current: 'workouts' | 'settings' }) {
+  const [open, setOpen] = useState(false)
+  const [next, toggleTheme] = useTheme()
+  const root = useRef<HTMLElement>(null)
+  const button = useRef<HTMLButtonElement>(null)
+
+  useEffect(() => {
+    if (!open) return
+    const onPointer = (e: PointerEvent) => {
+      if (!root.current?.contains(e.target as Node)) setOpen(false)
+    }
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return
+      setOpen(false)
+      button.current?.focus()
+    }
+    document.addEventListener('pointerdown', onPointer)
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.removeEventListener('pointerdown', onPointer)
+      document.removeEventListener('keydown', onKey)
+    }
+  }, [open])
+
+  const close = () => setOpen(false)
+
+  return (
+    <nav className="menu" aria-label="Main" ref={root}>
+      <button
+        ref={button}
+        type="button"
+        className="theme-toggle"
+        aria-expanded={open}
+        aria-controls="app-menu"
+        aria-label="Menu"
+        onClick={() => setOpen((o) => !o)}
+      >
+        <MenuIcon d={open ? 'M6 6l12 12M18 6L6 18' : 'M4 7h16M4 12h16M4 17h16'} />
+      </button>
+      {open && (
+        <ul id="app-menu" className="menu-list">
+          <li>
+            <a href="#/app" onClick={close} aria-current={current === 'workouts' ? 'page' : undefined}><MenuIcon d={ICONS.workouts} />Workouts</a>
+          </li>
+          <li>
+            <a href="#/settings" onClick={close} aria-current={current === 'settings' ? 'page' : undefined}><MenuIcon d={ICONS.settings} />Settings</a>
+          </li>
+          <li>
+            <button type="button" onClick={toggleTheme}><ThemeIcon next={next} />{next === 'dark' ? 'Dark mode' : 'Light mode'}</button>
+          </li>
+          <li>
+            <a href="#/" onClick={logOut}><MenuIcon d={ICONS.logOut} />Log out</a>
+          </li>
+        </ul>
+      )}
+    </nav>
   )
 }
 
