@@ -24,6 +24,7 @@ jobs:
         with:
           terraform_version: 1.17.3
           terraform_wrapper: false
+      - run: bash -n bootstrap.sh && shellcheck bootstrap.sh
       - run: terraform fmt -check -recursive -diff
       - run: terraform init -backend=false
       - run: terraform validate
@@ -55,6 +56,9 @@ jobs:
           JWT_KEY=ci-only-signing-key-that-is-long-enough-for-hmac-sha256
           ANTHROPIC_API_KEY=
           EOF
+          # HTTPS isn't used here, and port 443 is sometimes taken on GitHub's machines.
+          printf 'services:\n  web:\n    ports: !override ["80:80"]\n' > compose.override.yaml
+          docker compose config --quiet
           docker compose up --detach --wait db
           docker compose run --rm -T api --migrate
           docker compose up --detach
