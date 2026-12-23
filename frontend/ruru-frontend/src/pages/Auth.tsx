@@ -1,5 +1,5 @@
 import { useActionState, useEffect, useRef, useState, type ReactNode } from 'react'
-import { MINIMUM_AGE, dateOfBirthError, latestDateOfBirth } from '../age'
+import { dateOfBirthError } from '../age'
 import { Logo, ThemeToggle, SteppedBand } from '../components'
 import { RegisterAccount, SignIn } from '../services/Auth'
 import { GetOnboardingStatus } from '../services/Onboarding'
@@ -185,8 +185,8 @@ export default function Auth({ mode }: { mode: AuthMode }) {
           {mode === 'signup' && (
             <div className="field">
               <label htmlFor="dateOfBirth">Date of birth</label>
-              <input id="dateOfBirth" name="dateOfBirth" type="date" defaultValue={values.dateOfBirth} min="1900-01-01" max={latestDateOfBirth()} autoComplete="bday" aria-invalid={!!errors.dateOfBirth} aria-describedby={described('dateOfBirth') ?? 'dob-hint'} />
-              {err('dateOfBirth') || <p className="hint" id="dob-hint">ruru is for people aged {MINIMUM_AGE} and older.</p>}
+              <input id="dateOfBirth" name="dateOfBirth" type="date" defaultValue={values.dateOfBirth} min="1900-01-01" autoComplete="bday" aria-invalid={!!errors.dateOfBirth} aria-describedby={described('dateOfBirth')} />
+              {err('dateOfBirth')}
             </div>
           )}
 

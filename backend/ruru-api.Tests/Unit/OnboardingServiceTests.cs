@@ -96,7 +96,7 @@ public class OnboardingServiceTests
         var result = await _service.SaveAnswersAsync(_userId, answers);
 
         Assert.False(result.Succeeded);
-        Assert.Contains(result.Errors, e => e.Contains("18 or older"));
+        Assert.Contains(result.Errors, e => e.Contains("under-18s"));
     }
 
     [Fact]

@@ -17,6 +17,9 @@ public class FakeExerciseRepository : IExerciseRepository
         return Task.FromResult(query.OrderBy(e => e.Name).ToList());
     }
 
+    public Task<List<Exercise>> GetByIdsAsync(IReadOnlyCollection<Guid> ids) =>
+        Task.FromResult(Exercises.Where(e => ids.Contains(e.Id)).ToList());
+
     public Task<List<string>> GetNamesAsync() => Task.FromResult(Exercises.Select(e => e.Name).ToList());
 
     public Task AddRangeAsync(IEnumerable<Exercise> exercises)

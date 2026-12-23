@@ -17,7 +17,7 @@ public static class Age
     /// <summary>Why this date of birth can't be accepted, or null when it's fine.</summary>
     public static string? Problem(DateOnly dateOfBirth) => Today(dateOfBirth) switch
     {
-        < Minimum => $"You need to be {Minimum} or older to use ruru.",
+        < Minimum => $"ruru isn't open to under-{Minimum}s yet, but we're working on it.",
         > 120 => "Check your date of birth.",
         _ => null,
     };

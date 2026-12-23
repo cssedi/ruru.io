@@ -1,5 +1,4 @@
 import { useEffect, useId, useRef, useState, type FormEvent, type PointerEvent, type ReactNode } from 'react'
-import { latestDateOfBirth } from '../age'
 import { Logo, ThemeToggle } from '../components'
 import { EMPTY_ANSWERS, type IOnboardingAnswers, type StartSection } from '../models/Onboarding'
 import { ApiError } from '../services/http'
@@ -443,7 +442,6 @@ function DateField({ value, invalid, onChange }: { value: string | null; invalid
         id="dob"
         type="date"
         value={value ?? ''}
-        max={latestDateOfBirth()}
         min="1900-01-01"
         onChange={(e) => onChange(e.target.value || null)}
         aria-invalid={invalid}

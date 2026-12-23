@@ -18,7 +18,12 @@ export function Picker<T extends PickerOption>({ label, options, onPick, onClose
   const [q, setQ] = useState('')
   const inputRef = useRef<HTMLInputElement>(null)
   useEffect(() => inputRef.current?.focus(), [])
-  const shown = options.filter((o) => o.name.toLowerCase().includes(q.trim().toLowerCase()))
+  // Every word has to match somewhere, so "dumbbell chest press" finds "Dumbbell Bench Press" under Chest.
+  const words = q.toLowerCase().split(/\s+/).filter(Boolean)
+  const shown = options.filter((o) => {
+    const text = `${o.name} ${describe(o)}`.toLowerCase()
+    return words.every((w) => text.includes(w))
+  })
   return (
     <div className="picker" onKeyDown={(e) => e.key === 'Escape' && onClose()}>
       <div className="picker-search">

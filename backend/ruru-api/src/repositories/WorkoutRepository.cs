@@ -1,6 +1,4 @@
-using System;
 using Microsoft.EntityFrameworkCore;
-using ruru_api.DTOs.Workouts;
 using ruru_api.data;
 using ruru_api.model;
 
@@ -15,43 +13,32 @@ public class WorkoutRepository : IWorkoutRepository
         _context = context;
     }
 
-    public async Task<Workout?> GetByIdAsync(Guid id){
-
-        Workout response =  await _context.Workout.FindAsync(id).AsTask();
-        //TODO: implement error handling
-
-        return response;
-    }
-       
-
-    public async Task<List<Workout>> GetByUserIdAsync(Guid userId)
+    public Task<List<Workout>> GetByUserIdAsync(Guid userId, DateTime? before, int take)
     {
-        List<Workout> workouts = await _context.Workout
-        .Where(w=> w.UserId == userId)
-        .ToListAsync();
+        var query = _context.Workout.AsNoTracking().Where(w => w.UserId == userId);
 
-
-        return workouts;
-    }
-
-    public async Task<Workout> AddAsync(Guid userId, CreateWorkoutRequest request)
-    {
-        Workout workout = new Workout 
+        if (before is not null)
         {
-            Id = new Guid(),
-            Name = request.Name,
-            Date = new DateTime(),
-            UserId = userId
-        };
+            query = query.Where(w => w.Date < before);
+        }
 
-        await _context.Workout
-                .AddAsync(workout)
-                .AsTask();
-
-        return workout;
+        return query
+            .OrderByDescending(w => w.Date)
+            .Take(take)
+            .Include(w => w.WorkoutExercises).ThenInclude(we => we.Exercise)
+            .Include(w => w.WorkoutExercises).ThenInclude(we => we.Sets)
+            .ToListAsync();
     }
 
-    public Task SaveChangesAsync() =>
-        _context.SaveChangesAsync();
+    public Task<Workout?> GetByIdAsync(Guid id, Guid userId) =>
+        _context.Workout.FirstOrDefaultAsync(w => w.Id == id && w.UserId == userId);
 
+    public async Task AddAsync(Workout workout)
+    {
+        await _context.Workout.AddAsync(workout);
+    }
+
+    public void Remove(Workout workout) => _context.Workout.Remove(workout);
+
+    public Task SaveChangesAsync() => _context.SaveChangesAsync();
 }

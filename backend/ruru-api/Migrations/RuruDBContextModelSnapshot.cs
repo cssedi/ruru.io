@@ -476,26 +476,52 @@ namespace ruru_api.Migrations
 
             modelBuilder.Entity("ruru_api.model.WorkoutExercise", b =>
                 {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
                     b.Property<Guid>("ExerciseId")
                         .HasColumnType("uuid");
+
+                    b.Property<int>("Order")
+                        .HasColumnType("integer");
 
                     b.Property<Guid>("WorkoutId")
                         .HasColumnType("uuid");
 
-                    b.Property<int?>("MaxReps")
-                        .HasColumnType("integer");
+                    b.HasKey("Id");
 
-                    b.Property<int?>("MinReps")
-                        .HasColumnType("integer");
-
-                    b.Property<int>("Weight")
-                        .HasColumnType("integer");
-
-                    b.HasKey("ExerciseId", "WorkoutId");
+                    b.HasIndex("ExerciseId");
 
                     b.HasIndex("WorkoutId");
 
                     b.ToTable("WorkoutExercise");
+                });
+
+            modelBuilder.Entity("ruru_api.model.WorkoutSet", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Order")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Reps")
+                        .HasColumnType("integer");
+
+                    b.Property<decimal>("Weight")
+                        .HasPrecision(6, 2)
+                        .HasColumnType("numeric(6,2)");
+
+                    b.Property<Guid>("WorkoutExerciseId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("WorkoutExerciseId");
+
+                    b.ToTable("WorkoutSet");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<System.Guid>", b =>
@@ -587,7 +613,7 @@ namespace ruru_api.Migrations
                     b.HasOne("ruru_api.model.User", "User")
                         .WithMany("Workouts")
                         .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.NoAction)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("User");
@@ -604,12 +630,23 @@ namespace ruru_api.Migrations
                     b.HasOne("ruru_api.model.Workout", "Workout")
                         .WithMany("WorkoutExercises")
                         .HasForeignKey("WorkoutId")
-                        .OnDelete(DeleteBehavior.NoAction)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("Exercise");
 
                     b.Navigation("Workout");
+                });
+
+            modelBuilder.Entity("ruru_api.model.WorkoutSet", b =>
+                {
+                    b.HasOne("ruru_api.model.WorkoutExercise", "WorkoutExercise")
+                        .WithMany("Sets")
+                        .HasForeignKey("WorkoutExerciseId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("WorkoutExercise");
                 });
 
             modelBuilder.Entity("ruru_api.model.Exercise", b =>
@@ -627,6 +664,11 @@ namespace ruru_api.Migrations
             modelBuilder.Entity("ruru_api.model.Workout", b =>
                 {
                     b.Navigation("WorkoutExercises");
+                });
+
+            modelBuilder.Entity("ruru_api.model.WorkoutExercise", b =>
+                {
+                    b.Navigation("Sets");
                 });
 #pragma warning restore 612, 618
         }

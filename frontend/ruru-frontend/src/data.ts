@@ -1,6 +1,5 @@
-// Mock data only. Nothing here talks to a server.
+// Sample food data only: meals aren't saved yet.
 import type { Food, Macros, MacroTargets, MacroTotals } from './models/Nutrition'
-import type { Exercise } from './models/Workout'
 
 // Macros per 100 g (approximate, cooked where relevant)
 export const FOODS: Food[] = [
@@ -23,21 +22,6 @@ export const FOODS: Food[] = [
   { id: 'whey', name: 'Whey protein powder', p: 78, c: 8, f: 6 },
 ]
 
-export const EXERCISES: Exercise[] = [
-  { id: 'squat', name: 'Barbell back squat', group: 'Legs' },
-  { id: 'bench', name: 'Bench press', group: 'Chest' },
-  { id: 'deadlift', name: 'Deadlift', group: 'Back' },
-  { id: 'ohp', name: 'Overhead press', group: 'Shoulders' },
-  { id: 'row', name: 'Barbell row', group: 'Back' },
-  { id: 'pullup', name: 'Pull-up', group: 'Back' },
-  { id: 'rdl', name: 'Romanian deadlift', group: 'Legs' },
-  { id: 'lunge', name: 'Dumbbell walking lunge', group: 'Legs' },
-  { id: 'incline', name: 'Incline dumbbell press', group: 'Chest' },
-  { id: 'pulldown', name: 'Lat pulldown', group: 'Back' },
-  { id: 'thrust', name: 'Hip thrust', group: 'Glutes' },
-  { id: 'curl', name: 'Dumbbell curl', group: 'Arms' },
-]
-
 export const TARGETS: MacroTargets = { kcal: 2400, p: 160, c: 260, f: 80 }
 
 export const kcalOf = ({ p, c, f }: Macros): number => p * 4 + c * 4 + f * 9
@@ -46,12 +30,6 @@ export function findFood(id: string): Food {
   const food = FOODS.find((x) => x.id === id)
   if (!food) throw new Error(`Unknown food: ${id}`)
   return food
-}
-
-export function findExercise(id: string): Exercise {
-  const ex = EXERCISES.find((x) => x.id === id)
-  if (!ex) throw new Error(`Unknown exercise: ${id}`)
-  return ex
 }
 
 export function macrosFor(foodId: string, grams: number | string): MacroTotals {
@@ -72,4 +50,5 @@ const nf = new Intl.NumberFormat('en-ZA', { maximumFractionDigits: 0 })
 export const fmt = (n: number): string => nf.format(Math.round(n))
 
 let seq = 100
-export const uid = (): string => `id${seq++}`
+/** A key for list items. The random part keeps it unique next to keys restored from a saved draft. */
+export const uid = (): string => `id${seq++}-${Math.random().toString(36).slice(2)}`

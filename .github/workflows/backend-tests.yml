@@ -18,6 +18,17 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: ruru
+          POSTGRES_PASSWORD: ci-only
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      ConnectionStrings__DefaultConnection: Host=localhost;Database=ruru;Username=postgres;Password=ci-only
+      Api__Key: ci-only-signing-key-that-is-long-enough-for-hmac-sha256
     steps:
       - uses: actions/checkout@v4
 
@@ -52,6 +63,20 @@ jobs:
           dotnet tool install --global dotnet-ef --version 10.0.12
           dotnet ef migrations has-pending-model-changes --project backend/ruru-api 2>&1 | tee migrations.log
 
+      - name: Migrate and smoke test on PostgreSQL
+        id: smoke
+        if: steps.migrations.outcome == 'success'
+        continue-on-error: true
+        shell: bash
+        run: |
+          set -o pipefail
+          {
+            dotnet ef database update --project backend/ruru-api
+            dotnet run --project backend/ruru-api --no-build --launch-profile http > api.log 2>&1 &
+            curl --silent --retry 30 --retry-delay 1 --retry-all-errors --output /dev/null http://localhost:5266/openapi/v1.json
+            backend/tools/smoke_test.sh http://localhost:5266
+          } 2>&1 | tee smoke.log
+
       - name: Write PR comment
         if: always() && github.event_name == 'pull_request'
         shell: bash
@@ -65,6 +90,7 @@ jobs:
             echo "| Build | ${{ steps.build.outcome }} |"
             echo "| Tests | ${{ steps.test.outcome }} |"
             echo "| Migrations up to date | ${{ steps.migrations.outcome }} |"
+            echo "| PostgreSQL smoke test | ${{ steps.smoke.outcome }} |"
             echo
             if [ "${{ steps.build.outcome }}" != "success" ]; then
               echo "**Build errors**"
@@ -84,6 +110,13 @@ jobs:
               tail -5 migrations.log
               echo '```'
             fi
+            if [ "${{ steps.smoke.outcome }}" = "failure" ]; then
+              echo "**PostgreSQL smoke test**"
+              echo '```'
+              tail -15 smoke.log
+              [ -f api.log ] && grep -E "fail:|Exception|MessageText" api.log | head -20
+              echo '```'
+            fi
           } > comments/1-summary.md
 
       - name: Post PR comment
@@ -97,6 +130,6 @@ jobs:
               await github.rest.issues.createComment({ ...context.repo, issue_number: context.issue.number, body })
             }
 
-      - name: Fail if build, tests or migrations check failed
-        if: steps.build.outcome != 'success' || steps.test.outcome != 'success' || steps.migrations.outcome != 'success'
+      - name: Fail if any check failed
+        if: steps.build.outcome != 'success' || steps.test.outcome != 'success' || steps.migrations.outcome != 'success' || steps.smoke.outcome != 'success'
         run: exit 1

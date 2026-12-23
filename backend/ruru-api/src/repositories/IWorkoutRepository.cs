@@ -1,13 +1,15 @@
-using System;
-using ruru_api.DTOs.Workouts;
 using ruru_api.model;
-namespace ruru_api.repositories;
 
+namespace ruru_api.repositories;
 
 public interface IWorkoutRepository
 {
-        Task<Workout?> GetByIdAsync(Guid id);
-        Task<List<Workout>> GetByUserIdAsync(Guid userId);
-        Task<Workout> AddAsync(Guid userId, CreateWorkoutRequest request);
-        Task SaveChangesAsync();
+    /// <summary>The user's newest workouts, with exercises and sets. Pass <paramref name="before"/> to get older ones.</summary>
+    Task<List<Workout>> GetByUserIdAsync(Guid userId, DateTime? before, int take);
+
+    /// <summary>The workout, or null if it doesn't exist or belongs to someone else.</summary>
+    Task<Workout?> GetByIdAsync(Guid id, Guid userId);
+    Task AddAsync(Workout workout);
+    void Remove(Workout workout);
+    Task SaveChangesAsync();
 }

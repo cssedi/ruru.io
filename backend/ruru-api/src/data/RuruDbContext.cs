@@ -14,6 +14,7 @@ namespace ruru_api.data
         public DbSet<Workout> Workout {get;set;}
         public DbSet<Exercise> Exercise {get;set;}
         public DbSet<WorkoutExercise> WorkoutExercise { get; set;}
+        public DbSet<WorkoutSet> WorkoutSet { get; set; }
         public DbSet<UserProfile> UserProfile { get; set; }
         public DbSet<UserConsent> UserConsent { get; set; }
         public DbSet<TrainingPlan> TrainingPlan { get; set; }
@@ -93,7 +94,7 @@ namespace ruru_api.data
                 entity.HasOne(u => u.User)
                     .WithMany(u => u.Workouts)
                     .HasForeignKey(w => w.UserId)
-                    .OnDelete(DeleteBehavior.NoAction);
+                    .OnDelete(DeleteBehavior.Cascade);
             });
 
             modelBuilder.Entity<WorkoutExercise>(entity =>
@@ -101,12 +102,22 @@ namespace ruru_api.data
                 entity.HasOne(we => we.Workout)
                     .WithMany(w => w.WorkoutExercises)
                     .HasForeignKey(we => we.WorkoutId)
-                    .OnDelete(DeleteBehavior.NoAction);
+                    .OnDelete(DeleteBehavior.Cascade);
 
                 entity.HasOne(we => we.Exercise)
                     .WithMany(e => e.WorkoutExercise)
                     .HasForeignKey(we => we.ExerciseId)
                     .OnDelete(DeleteBehavior.NoAction);
+            });
+
+            modelBuilder.Entity<WorkoutSet>(entity =>
+            {
+                entity.Property(s => s.Weight).HasPrecision(6, 2);
+
+                entity.HasOne(s => s.WorkoutExercise)
+                    .WithMany(we => we.Sets)
+                    .HasForeignKey(s => s.WorkoutExerciseId)
+                    .OnDelete(DeleteBehavior.Cascade);
             });
 
             modelBuilder.Entity<User>(entity =>

@@ -1,10 +1,12 @@
-export type MuscleGroup = 'Legs' | 'Chest' | 'Back' | 'Shoulders' | 'Glutes' | 'Arms'
-
-export interface Exercise {
+/** One entry of the API's exercise catalogue. */
+export interface IExercise {
   id: string
   name: string
-  group: MuscleGroup
+  equipment: string
+  primaryMuscleGroup: string[]
 }
+
+// The workout being logged. It lives in the browser until it's finished.
 
 export interface WorkoutSet {
   key: string
@@ -16,15 +18,34 @@ export interface WorkoutSet {
 
 export interface WorkoutExercise {
   key: string
-  /** A starter-list id (data.ts) or, for sessions started from a plan, a catalogue exercise id. */
-  exId: string
-  /** Set for catalogue exercises, which aren't in the starter list. */
-  name?: string
-  group?: string
+  exerciseId: string
+  name: string
+  /** Shown under the name: the muscles and equipment, or the target from a plan. */
+  detail: string
   sets: WorkoutSet[]
 }
 
 export interface Workout {
   name: string
   exercises: WorkoutExercise[]
+}
+
+// Finished workouts, as the API saves them.
+
+export interface ISavedSet {
+  /** In kg. 0 for bodyweight. */
+  weight: number
+  reps: number
+}
+
+export interface ICreateWorkoutRequestBody {
+  name: string
+  exercises: { exerciseId: string; sets: ISavedSet[] }[]
+}
+
+export interface ISavedWorkout {
+  id: string
+  name: string
+  date: string
+  exercises: { exerciseId: string; name: string; sets: ISavedSet[] }[]
 }

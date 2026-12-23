@@ -13,7 +13,8 @@ The repo has two parts:
 
 - **Auth:** register and log in are wired end to end (React form, then API, then Identity). The web app stores the returned token and sends it as a bearer token.
 - **Onboarding:** after first sign-in, users see a POPIA consent notice, an 18-question setup and a short walkthrough of the app. Answers are stored on `UserProfile`.
-- **Tracker:** the workout and meals screens run on local sample data (`src/data.ts`). The workout endpoints exist in the API but aren't called from the frontend yet.
+- **Workouts:** log sets against the 500-exercise catalogue, save the session, and see or delete past ones. The unfinished workout is kept in the browser, so a refresh doesn't lose it.
+- **AI training plan:** optional, and off until an Anthropic API key is set.
 - **Nutrition:** frontend only for now; no API or database tables yet.
 
 ## Repository layout
@@ -79,8 +80,9 @@ Vite forwards requests on `/api` to the API at `http://localhost:5266` (see `vit
 | `POST` | `/api/Auth/login` | Sign in and receive a token |
 | `POST` | `/api/Auth/forgot-password` | Email a password reset link |
 | `POST` | `/api/Auth/reset-password` | Set a new password from the emailed link |
-| `GET` | `/api/Workout` | List the signed-in user's workouts |
-| `POST` | `/api/Workout` | Create a workout |
+| `GET` | `/api/Workout` | The signed-in user's workouts with their sets, newest first, 20 at a time; `before` (a date) gets older ones |
+| `POST` | `/api/Workout` | Save a finished workout |
+| `DELETE` | `/api/Workout/{id}` | Delete a workout |
 | `GET` | `/api/Exercise` | The exercise catalogue; optional `equipmentGroup` and `search` filters |
 | `GET` | `/api/Onboarding` | The signed-in user's consent status, onboarding status and answers |
 | `PUT` | `/api/Onboarding` | Save answers (replaces all of them; needs consent) |
