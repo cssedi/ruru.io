@@ -63,7 +63,7 @@ jobs:
         run: |
           backend/tools/smoke_test.sh http://localhost
           left=$(cd deploy && docker compose exec -T db psql --username ruru --dbname ruru --tuples-only --no-align --command \
-            'select (select count(*) from "User") + (select count(*) from "UserProfile") + (select count(*) from "Workout") + (select count(*) from "WorkoutSet")')
+            'select (select count(*) from "AspNetUsers") + (select count(*) from "UserProfile") + (select count(*) from "Workout") + (select count(*) from "WorkoutSet")')
           test "$left" = 0 # the smoke test deletes its account, and everything saved with it has to go too
           curl --silent --fail http://localhost/ | grep --quiet '<div id="root">'
           curl --silent --fail --head http://localhost/ | grep --ignore-case 'x-frame-options: DENY'
