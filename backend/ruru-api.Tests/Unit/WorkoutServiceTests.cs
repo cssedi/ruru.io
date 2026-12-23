@@ -19,7 +19,7 @@ public class WorkoutServiceTests
     [Fact]
     public async Task Create_WithName_SavesAndReturnsWorkout()
     {
-        var result = await _service.CreateAsync(_userId, new CreateWorkoutRequest { UserId = _userId, Name = "Push day" });
+        var result = await _service.CreateAsync(_userId, new CreateWorkoutRequest { Name = "Push day" });
 
         Assert.True(result.Succeeded);
         Assert.Equal("Push day", result.Value!.Name);
@@ -32,7 +32,7 @@ public class WorkoutServiceTests
     [InlineData("   ")]
     public async Task Create_WithBlankName_FailsWithoutSaving(string name)
     {
-        var result = await _service.CreateAsync(_userId, new CreateWorkoutRequest { UserId = _userId, Name = name });
+        var result = await _service.CreateAsync(_userId, new CreateWorkoutRequest { Name = name });
 
         Assert.False(result.Succeeded);
         Assert.Empty(_repository.Workouts);

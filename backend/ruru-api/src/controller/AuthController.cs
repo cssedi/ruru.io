@@ -41,5 +41,31 @@ namespace ruru_api.controller
 
             return Ok(result.Value);
         }
+
+        [HttpPost("forgot-password")]
+        public async Task<IActionResult> ForgotPassword(ForgotPasswordRequestBody dto)
+        {
+            var result = await _authService.ForgotPasswordAsync(dto);
+
+            if (!result.Succeeded)
+            {
+                return BadRequest(new ErrorResponse(result.Errors));
+            }
+
+            return Ok(result.Value);
+        }
+
+        [HttpPost("reset-password")]
+        public async Task<IActionResult> ResetPassword(ResetPasswordRequestBody dto)
+        {
+            var result = await _authService.ResetPasswordAsync(dto);
+
+            if (!result.Succeeded)
+            {
+                return BadRequest(new ErrorResponse(result.Errors));
+            }
+
+            return Ok(result.Value);
+        }
     }
 }

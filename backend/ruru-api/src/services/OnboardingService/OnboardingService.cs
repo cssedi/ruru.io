@@ -13,8 +13,6 @@ public class OnboardingService : IOnboardingService
     /// </summary>
     public const string CurrentConsentVersion = "2026-11-12";
 
-    public const int MinimumAge = 18;
-
     private static readonly int[] WorkoutMinuteOptions = [15, 30, 45, 60, 90];
 
     private readonly IProfileRepository _repository;
@@ -155,12 +153,7 @@ public class OnboardingService : IOnboardingService
     {
         var errors = new List<string>();
 
-        if (a.DateOfBirth is { } dob)
-        {
-            var age = AgeOn(dob, DateOnly.FromDateTime(DateTime.UtcNow));
-            if (age < MinimumAge) errors.Add($"You need to be {MinimumAge} or older to use ruru.");
-            else if (age > 120) errors.Add("Check your date of birth.");
-        }
+        if (a.DateOfBirth is { } dob && Age.Problem(dob) is { } problem) errors.Add(problem);
 
         if (a.Height is < 100m or > 250m) errors.Add("Height must be between 100 and 250 cm.");
         if (a.CurrentWeight is < 30m or > 300m) errors.Add("Current weight must be between 30 and 300 kg.");
@@ -193,13 +186,6 @@ public class OnboardingService : IOnboardingService
         if (p?.GoalWeight is null) missing.Add("goal weight");
         if (p?.ActivityLevel is null) missing.Add("activity level");
         return missing;
-    }
-
-    private static int AgeOn(DateOnly dateOfBirth, DateOnly today)
-    {
-        var age = today.Year - dateOfBirth.Year;
-        if (dateOfBirth > today.AddYears(-age)) age--;
-        return age;
     }
 
     private static void Apply(OnboardingAnswers a, UserProfile p)

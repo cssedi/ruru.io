@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState, type FormEvent, type PointerEvent, type ReactNode } from 'react'
+import { latestDateOfBirth } from '../age'
 import { Logo, ThemeToggle } from '../components'
 import { EMPTY_ANSWERS, type IOnboardingAnswers, type StartSection } from '../models/Onboarding'
 import { ApiError } from '../services/http'
@@ -14,7 +15,6 @@ import {
   RESPONSIBLE_PARTY,
 } from '../onboarding/consent'
 import {
-  MINIMUM_AGE,
   SECTIONS,
   STEPS,
   answerError,
@@ -436,10 +436,6 @@ function NumberField({ question, value, invalid, onChange }: NumberFieldProps) {
 }
 
 function DateField({ value, invalid, onChange }: { value: string | null; invalid: boolean; onChange: (v: string | null) => void }) {
-  // Latest date of birth that makes someone old enough today.
-  const now = new Date()
-  const latest = new Date(now.getFullYear() - MINIMUM_AGE, now.getMonth(), now.getDate())
-  const max = toIsoDate(latest)
   return (
     <div className="field date-field">
       <label htmlFor="dob" className="sr-only">Date of birth</label>
@@ -447,7 +443,7 @@ function DateField({ value, invalid, onChange }: { value: string | null; invalid
         id="dob"
         type="date"
         value={value ?? ''}
-        max={max}
+        max={latestDateOfBirth()}
         min="1900-01-01"
         onChange={(e) => onChange(e.target.value || null)}
         aria-invalid={invalid}
@@ -455,11 +451,6 @@ function DateField({ value, invalid, onChange }: { value: string | null; invalid
       />
     </div>
   )
-}
-
-function toIsoDate(d: Date): string {
-  const pad = (n: number) => String(n).padStart(2, '0')
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
 }
 
 const kg = (n: number) => `${Math.round(n)} kg`

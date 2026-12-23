@@ -1,4 +1,5 @@
 import { useActionState, useEffect, useRef, useState, type ReactNode } from 'react'
+import { MINIMUM_AGE, dateOfBirthError, latestDateOfBirth } from '../age'
 import { Logo, ThemeToggle, SteppedBand } from '../components'
 import { RegisterAccount, SignIn } from '../services/Auth'
 import { GetOnboardingStatus } from '../services/Onboarding'
@@ -6,12 +7,12 @@ import { setToken } from '../services/session'
 
 export type AuthMode = 'login' | 'signup'
 
-type FieldName = 'firstName' | 'lastName' | 'email' | 'password' | 'confirmPassword'
+type FieldName = 'firstName' | 'lastName' | 'email' | 'dateOfBirth' | 'password' | 'confirmPassword'
 type FieldErrors = Partial<Record<FieldName, string>>
 
 // Text fields echoed back after a failed submit so React's post-action form reset
 // doesn't wipe them. Passwords are deliberately left out (they'd end up in the DOM).
-type EchoedField = 'firstName' | 'lastName' | 'email'
+type EchoedField = 'firstName' | 'lastName' | 'email' | 'dateOfBirth'
 
 interface AuthState {
   errors: FieldErrors
@@ -58,6 +59,11 @@ function validate(mode: AuthMode, data: FormData): FieldErrors {
     if (!field(data, 'lastName')) next.lastName = 'Enter your last name.'
   }
   if (!/^\S+@\S+\.\S+$/.test(field(data, 'email'))) next.email = 'Enter an email address like thandi@example.com.'
+  if (mode === 'signup') {
+    const dob = field(data, 'dateOfBirth')
+    const problem = dob ? dateOfBirthError(dob) : 'Enter your date of birth.'
+    if (problem) next.dateOfBirth = problem
+  }
   if (field(data, 'password').length < 8) next.password = 'Use at least 8 characters.'
   if (mode === 'signup' && field(data, 'confirmPassword') !== field(data, 'password')) {
     next.confirmPassword = 'Passwords don’t match. Type the same password twice.'
@@ -70,6 +76,7 @@ async function authAction(mode: AuthMode, _prev: AuthState, data: FormData): Pro
     firstName: field(data, 'firstName'),
     lastName: field(data, 'lastName'),
     email: field(data, 'email'),
+    dateOfBirth: field(data, 'dateOfBirth'),
   }
 
   const errors = validate(mode, data)
@@ -86,6 +93,7 @@ async function authAction(mode: AuthMode, _prev: AuthState, data: FormData): Pro
             firstName: field(data, 'firstName'),
             lastName: field(data, 'lastName'),
             email,
+            dateOfBirth: field(data, 'dateOfBirth'),
             password,
             confirmPassword: String(data.get('confirmPassword') ?? ''),
           })
@@ -157,12 +165,12 @@ export default function Auth({ mode }: { mode: AuthMode }) {
             <>
               <div className="field">
                 <label htmlFor="firstName">First name</label>
-                <input id="firstName" name="firstName" defaultValue={values.firstName} autoComplete="given-name" placeholder="Thandi…" aria-invalid={!!errors.firstName} aria-describedby={described('firstName')} />
+                <input id="firstName" name="firstName" defaultValue={values.firstName} maxLength={25} autoComplete="given-name" placeholder="Thandi…" aria-invalid={!!errors.firstName} aria-describedby={described('firstName')} />
                 {err('firstName')}
               </div>
               <div className="field">
                 <label htmlFor="lastName">Last name</label>
-                <input id="lastName" name="lastName" defaultValue={values.lastName} autoComplete="family-name" placeholder="Mokoena…" aria-invalid={!!errors.lastName} aria-describedby={described('lastName')} />
+                <input id="lastName" name="lastName" defaultValue={values.lastName} maxLength={25} autoComplete="family-name" placeholder="Mokoena…" aria-invalid={!!errors.lastName} aria-describedby={described('lastName')} />
                 {err('lastName')}
               </div>
             </>
@@ -174,10 +182,18 @@ export default function Auth({ mode }: { mode: AuthMode }) {
             {err('email')}
           </div>
 
+          {mode === 'signup' && (
+            <div className="field">
+              <label htmlFor="dateOfBirth">Date of birth</label>
+              <input id="dateOfBirth" name="dateOfBirth" type="date" defaultValue={values.dateOfBirth} min="1900-01-01" max={latestDateOfBirth()} autoComplete="bday" aria-invalid={!!errors.dateOfBirth} aria-describedby={described('dateOfBirth') ?? 'dob-hint'} />
+              {err('dateOfBirth') || <p className="hint" id="dob-hint">ruru is for people aged {MINIMUM_AGE} and older.</p>}
+            </div>
+          )}
+
           <div className="field">
             <div className="label-row">
               <label htmlFor="password">Password</label>
-              {mode === 'login' && <a className="link small" href="#/login">Forgot password?</a>}
+              {mode === 'login' && <a className="link small" href="#/forgot">Forgot password?</a>}
             </div>
             <div className="pw-wrap">
               <input id="password" name="password" type={showPw ? 'text' : 'password'} autoComplete={mode === 'login' ? 'current-password' : 'new-password'} aria-invalid={!!errors.password} aria-describedby={described('password') ?? (mode === 'signup' ? 'pw-hint' : undefined)} />

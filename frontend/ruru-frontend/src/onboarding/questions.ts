@@ -1,3 +1,4 @@
+import { dateOfBirthError } from '../age'
 import type { IOnboardingAnswers } from '../models/Onboarding'
 
 /*
@@ -68,8 +69,6 @@ export interface Section {
   questions: Question[]
 }
 
-export const MINIMUM_AGE = 18
-
 export const SECTIONS: Section[] = [
   {
     id: 'about',
@@ -91,7 +90,7 @@ export const SECTIONS: Section[] = [
         kind: 'date',
         key: 'dateOfBirth',
         title: 'When is your birthday?',
-        subtitle: `Age changes how many calories you burn. You need to be ${MINIMUM_AGE} or older to use ruru.`,
+        subtitle: 'This is from your sign-up. Fix it here if it’s wrong.',
         required: true,
       },
       {
@@ -326,17 +325,6 @@ export const STEPS = SECTIONS.flatMap((section, sectionIndex) =>
   section.questions.map((question, indexInSection) => ({ section, sectionIndex, question, indexInSection })),
 )
 
-/** Age in whole years on today's date, or null for an invalid date. */
-export function ageFrom(isoDate: string, today = new Date()): number | null {
-  const dob = new Date(`${isoDate}T00:00:00`)
-  if (Number.isNaN(dob.getTime())) return null
-  let age = today.getFullYear() - dob.getFullYear()
-  const beforeBirthday =
-    today.getMonth() < dob.getMonth() || (today.getMonth() === dob.getMonth() && today.getDate() < dob.getDate())
-  if (beforeBirthday) age--
-  return age
-}
-
 /** Why the answer can't be accepted yet, or null when it's fine (empty is fine; see `isAnswered`). */
 export function answerError(question: Question, answers: IOnboardingAnswers): string | null {
   if (question.kind === 'number') {
@@ -347,9 +335,7 @@ export function answerError(question: Question, answers: IOnboardingAnswers): st
     }
   }
   if (question.kind === 'date' && answers.dateOfBirth) {
-    const age = ageFrom(answers.dateOfBirth)
-    if (age === null || age > 120) return 'Check the date.'
-    if (age < MINIMUM_AGE) return `You need to be ${MINIMUM_AGE} or older to use ruru.`
+    return dateOfBirthError(answers.dateOfBirth)
   }
   return null
 }
