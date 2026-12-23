@@ -240,8 +240,8 @@ input {
 .icon-btn {
   display: inline-grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   border: 2px solid var(--line);
   background: var(--surface);
@@ -280,6 +280,45 @@ input {
   display: flex;
   align-items: center;
   gap: 16px;
+}
+
+.menu {
+  position: relative;
+}
+.menu-list {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  width: 220px;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  background: var(--surface);
+  border: 2px solid var(--edge);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow);
+}
+.menu-list a,
+.menu-list button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 48px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+.menu-list a:hover,
+.menu-list button:hover,
+.menu-list [aria-current] {
+  background: var(--surface-2);
 }
 
 /* ---------- Landing ---------- */
@@ -615,6 +654,7 @@ input {
 .sets input {
   width: 100%;
   max-width: 7ch;
+  min-height: 44px;
   padding: 6px 8px;
   border: 1.5px solid var(--line);
   border-radius: var(--r-sm);
@@ -652,8 +692,8 @@ input {
 .check {
   display: inline-grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   cursor: pointer;
   position: relative;
 }

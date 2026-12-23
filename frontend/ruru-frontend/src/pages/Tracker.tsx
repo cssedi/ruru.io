@@ -1,9 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Logo, ThemeToggle } from '../components'
+import { AppMenu, Logo } from '../components'
 import { Walkthrough, type WalkthroughStep } from '../walkthrough'
 import { FOOD_ENABLED } from '../features'
-import { clearToken } from '../services/session'
-import { clearDraft } from '../services/workoutDraft'
 import { uid } from '../data'
 import { MealsTab } from './tracker/MealsTab'
 import { WorkoutTab } from './tracker/WorkoutTab'
@@ -49,12 +47,6 @@ const TABS_STEP: WalkthroughStep = {
   body: 'Workout and Food each have their own tab. Switch any time; nothing you’ve typed is lost.',
 }
 
-/** Also drops the unfinished workout, so the next person on this device doesn't see it. */
-function logOut() {
-  clearToken()
-  clearDraft()
-}
-
 interface TrackerProps {
   tab: TrackerTab
   /** When set, the one-time walkthrough runs, starting with this tab (the user's onboarding choice). */
@@ -96,11 +88,7 @@ export default function Tracker({ tab, tour = null, planOpen = false }: TrackerP
       <header className="topbar app-bar">
         <Logo href="#/app" />
         <p className="today">{today}</p>
-        <nav className="topbar-actions" aria-label="Account">
-          <a className="link" href="#/settings">Settings</a>
-          <a className="link" href="#/" onClick={logOut}>Log out</a>
-          <ThemeToggle />
-        </nav>
+        <AppMenu current="workouts" />
       </header>
 
       {FOOD_ENABLED && (
