@@ -66,9 +66,9 @@ export default function App() {
     case '/signup':
       return <Auth key="signup" mode="signup" />
     case '/forgot':
-      return <ResetPassword />
+      return <ResetPassword key="forgot" />
     case '/reset':
-      return <ResetPassword email={route.query.get('email')} token={route.query.get('token')} />
+      return <ResetPassword key="reset" email={route.query.get('email')} token={route.query.get('token')} />
     case '/welcome':
       // Onboarding saves to the signed-in user's account, so it needs a token.
       return getToken() ? (
