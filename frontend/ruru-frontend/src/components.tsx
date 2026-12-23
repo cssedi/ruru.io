@@ -4,23 +4,27 @@ import { fmt } from './data'
 export type Theme = 'light' | 'dark'
 export type Tone = 'k' | 'p' | 'c' | 'f'
 
-/* Logo: a stepped "r" in the outlined, flat-colour geometry of Ndebele
-   wall painting, with a single bead in the corner. */
-export function LogoMark({ size = 32 }: { size?: number }) {
-  return (
-    <svg className="logo-mark" width={size} height={size} viewBox="0 0 32 32" aria-hidden="true">
-      <rect x="1.5" y="1.5" width="29" height="29" rx="7" fill="var(--mark-bg)" stroke="var(--mark-line)" strokeWidth="2" />
-      <path d="M8.5 25V7.5h8v4h7v5.5h-7V25z" fill="var(--yellow)" stroke="var(--mark-line)" strokeWidth="2" strokeLinejoin="round" />
-      <circle cx="23" cy="23" r="2.6" fill="var(--red)" stroke="var(--mark-line)" strokeWidth="1.6" />
-    </svg>
-  )
-}
-
+/* The potjie-bell: a kettlebell that is also a three-legged potjie, next to the name.
+   The colours are CSS variables so the logo works on light, dark and indigo backgrounds. */
 export function Logo({ href = '#/' }: { href?: string }) {
   return (
     <a className="logo" href={href} aria-label="ruru home">
-      <LogoMark />
-      <span className="wordmark" translate="no">ruru</span>
+      <svg viewBox="36 0 662 256" aria-hidden="true">
+        <g fill="var(--logo-pot)">
+          <path d="M66 184H98L90 238H70ZM112 200H144L138 244H118ZM158 184H190L186 238H166Z" />
+          <path d="M43.6 126H212.4A85 85 0 1 1 43.6 126Z" />
+        </g>
+        <path
+          fill="var(--red)"
+          fillRule="evenodd"
+          d="M53.8 112A80 80 0 0 1 74 82.5V50A38 38 0 0 1 112 12H144A38 38 0 0 1 182 50V82.5A80 80 0 0 1 202.2 112ZM100 70H156V52A14 14 0 0 0 142 38H114A14 14 0 0 0 100 52Z"
+        />
+        <path
+          fill="currentColor"
+          transform="translate(256 0)"
+          d="M0 128 A56 56 0 0 1 56 72 H62 A21 21 0 0 1 62 114 H56 A14 14 0 0 0 42 128 V178 A21 21 0 0 1 0 178Z M97 91 A21 21 0 0 1 139 91 V143 A15 15 0 0 0 169 143 V91 A21 21 0 0 1 211 91 V143 A57 57 0 0 1 97 143Z M227 128 A56 56 0 0 1 283 72 H289 A21 21 0 0 1 289 114 H283 A14 14 0 0 0 269 128 V178 A21 21 0 0 1 227 178Z M324 91 A21 21 0 0 1 366 91 V143 A15 15 0 0 0 396 143 V91 A21 21 0 0 1 438 91 V143 A57 57 0 0 1 324 143Z"
+        />
+      </svg>
     </a>
   )
 }

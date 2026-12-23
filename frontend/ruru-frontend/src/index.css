@@ -17,7 +17,7 @@
   --brand: var(--indigo);
   --on-brand: #ffffff;
   --focus: #2a3580;
-  --mark-bg: var(--indigo);
+  --logo-pot: var(--indigo);
   --mark-line: #12153a;
   --edge: #12153a;
   --bead-off: #dcdfeb;
@@ -52,7 +52,7 @@
   --brand: var(--yellow);
   --on-brand: #12153a;
   --focus: #f2b526;
-  --mark-bg: var(--indigo);
+  --logo-pot: var(--yellow);
   --mark-line: #070920;
   --edge: #4a5199;
   --bead-off: #262c5e;
@@ -150,19 +150,13 @@ input {
 
 .logo {
   display: inline-flex;
-  align-items: center;
-  gap: 10px;
   text-decoration: none;
   border-radius: var(--r-sm);
 }
-.wordmark {
-  font-family: var(--display);
-  font-weight: 850;
-  font-variation-settings: 'wdth' 135;
-  font-size: 1.6rem;
-  letter-spacing: -0.02em;
-  line-height: 1;
-  padding-bottom: 3px;
+.logo svg {
+  display: block;
+  height: 38px;
+  width: auto;
 }
 
 /* ---------- Buttons & links ---------- */
@@ -694,7 +688,7 @@ input {
   color: #fff;
 }
 .auth-panel .logo {
-  --mark-line: #070920;
+  --logo-pot: var(--yellow);
 }
 .auth-panel .stepped-band {
   margin: 0 calc(var(--gutter) * -1);
