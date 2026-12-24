@@ -6,3 +6,6 @@ frontend/agent-skills/
 
 # Local backups of the old separate .git folders
 _git-backup-*/
+
+# Python packages, downloaded by accident
+*.whl
